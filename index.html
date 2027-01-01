@@ -1349,7 +1349,7 @@ html body #view #hanger::after{content:'';position:absolute;inset:-8px 0 -9px -9
 @media (max-height:520px) and (orientation:landscape){html body #view :is(#hanger,#expand){top:8px;width:calc(var(--hb)*1.75);height:var(--hb)}html body #view #hanger{margin-left:calc(var(--hb)*-1.75)}}
 :root.merging #expand{view-transition-name:expand}:root.merging::view-transition-old(expand){animation:cardgone .12s linear both}:root.merging::view-transition-new(expand){animation:cardgone .2s .16s linear reverse both}
 /* ---- animated art, as videos ---- */
-#art{isolation:isolate}html body #art>video.live{position:absolute;max-width:none;max-height:none;object-fit:fill;opacity:0;transition:opacity .3s ease;pointer-events:none}html body #art>video.live.on{opacity:1}html body #art.live-away>video.live{opacity:0}html body #art.live-on:not(.live-away)>img{opacity:0}
+#art{isolation:isolate}html body #art>video.live{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;max-width:none;max-height:none;object-fit:fill;opacity:0;transition:opacity .3s ease;pointer-events:none}html body #art>video.live.on{opacity:1}html body #art.live-on>img{opacity:0}
 /* ---- big picture ---- */
 #view{--bu:min(1vh,.6vw)}
 html body #view:is(.big,.bigout) :is(.hl,.hr){transition:opacity .28s ease,transform .32s cubic-bezier(.3,.1,.15,1)}
@@ -1398,7 +1398,7 @@ html body #tag .ahead button{position:fixed;z-index:40;top:calc(10px + env(safe-
 </head>
 <body>
 <button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 52 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 53 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -5354,7 +5354,7 @@ const soon=()=>{if(!due){due=true;queueMicrotask(look);}};
 <script>
 /* Animated art as recorded videos. vids/index.json lists them: {operator id: {look: {v: version, crop: [left, top, width, height] of the recorded part, as fractions of the art}}}.
    The files are vids/<operator id>-<look>-idle.webm, -interact.webm and -special.webm, with a see-through background.
-   The still art stays underneath and is shown when the animation is off, loading, not possible, or when more of the art is in view than was recorded. */
+   The still art stays underneath and is shown when the animation is off, loading or not possible. Record the whole art: the video stays on while zooming in big picture. */
 (()=>{
 // Safari and every browser on iPhone and iPad play these without the see-through part, so they keep the still art
 const UA=navigator.userAgent,box=$('art'),page=$('view');
@@ -5366,7 +5366,7 @@ const spec=()=>cur&&vids[cur.id]?.[elite],key=()=>cur.id+'-'+elite;
 const told=()=>{if(!$('pers').hidden&&$('pers').dataset.page==='view')persDraw();};
 function drop(){
   if(!set)return;Object.values(set.el).forEach(v=>{v.pause();v.removeAttribute('src');v.load();v.remove();});
-  set=null;box.classList.remove('live-on','live-away');
+  set=null;box.classList.remove('live-on');
 }
 function get(n){
   if(set.el[n])return set.el[n];
@@ -5388,7 +5388,6 @@ function show(n){
     setTimeout(()=>{
       if(set!==mine||mine.front!==v)return;
       box.classList.add('live-on');Object.values(mine.el).forEach(x=>{if(x!==v){x.classList.remove('on');x.pause();}});
-      if(box.classList.contains('live-away'))v.pause();
     },320);
     if(!saver)setTimeout(()=>{if(set===mine)MODES.forEach(m=>mine.none.has(m)||get(m));},1500);
   }).catch(()=>{if(set===mine&&mine.next===n)mine.next='';});
@@ -5399,12 +5398,9 @@ function fit(){
   const img=box.querySelector('img');if(!set||!img?.naturalWidth)return;
   const a=box.getBoundingClientRect(),i=img.getBoundingClientRect();if(!a.width||!i.width)return;
   const k=Math.min(i.width/img.naturalWidth,i.height/img.naturalHeight),w=k*img.naturalWidth,h=k*img.naturalHeight,x=i.left-a.left+(i.width-w)/2,y=i.top-a.top+(i.height-h)/2,c=set.s.crop;
-  const L=x+c[0]*w,T=y+c[1]*h,W=c[2]*w,H=c[3]*h;
-  Object.values(set.el).forEach(v=>Object.assign(v.style,{left:L+'px',top:T+'px',width:W+'px',height:H+'px'}));
-  // zoomed out past the recorded part, or zoomed in a lot, the sharp still art takes over
-  const q=visible(img),l=Math.max(0,x+q[0]*w),t=Math.max(0,y+q[1]*h),R=Math.min(a.width,x+q[2]*w),B=Math.min(a.height,y+q[3]*h);
-  const away=l<L-4||t<T-4||R>L+W+4||B>T+H+4||bigView.z>1.7;
-  if(away!==box.classList.contains('live-away')){box.classList.toggle('live-away',away);if(set.front)away?set.front.pause():set.front.play().catch(()=>{});}
+  // the size stays the same while zooming, only the transform changes: that keeps a playing video smooth
+  const z=bigView.z||1,at='translate('+(x+c[0]*w)+'px,'+(y+c[1]*h)+'px) scale('+z+')',W=Math.round(c[2]*w/z*10)/10+'px',H=Math.round(c[3]*h/z*10)/10+'px';
+  Object.values(set.el).forEach(v=>{const t=v.style;if(t.width!==W)t.width=W;if(t.height!==H)t.height=H;t.transform=at;});
 }
 function check(){
   const s=spec(),k=s&&key();
@@ -5413,7 +5409,7 @@ function check(){
   if(set?.k!==k){drop();set={k,s,el:{},none:new Set(),name:'',next:'',front:null,loops:0};show(mode);return;}
   // the page redraws the art box now and then: put the videos back and go on
   Object.values(set.el).forEach(v=>{if(v.parentNode!==box)box.append(v);});fit();
-  if(set.front){if(!box.classList.contains('live-away'))set.front.play().catch(()=>{});}else if(!set.next)show(mode);
+  if(set.front)set.front.play().catch(()=>{});else if(!set.next)show(mode);
 }
 new MutationObserver(m=>{if(m.every(x=>[...x.addedNodes,...x.removedNodes].every(n=>n.nodeName==='VIDEO')))return;check();setTimeout(told);}).observe(box,{childList:true});
 new MutationObserver(check).observe(page,{attributes:true,attributeFilter:['hidden']});
@@ -5427,7 +5423,7 @@ window.liveArt={
   get want(){return want;},set want(v){want=v==='1'?'1':'0';setLS('akLive',want);check();},
   get mode(){return mode;},set mode(v){if(!MODES.includes(v)||v===mode)return;mode=v;setLS('akLiveAnim',v);if(set?.front){if(set.name===v){set.front.loop=true;set.loops=0;}else show(v);}},
   note(){if(!spec())return 'This art has no animation. Your choice is used for the ones that do.';return bad.has(key())?'This animation could not play here, so the still art is shown.':'';},
-  get state(){return {name:set?.name,t:set?.front?.currentTime,paused:set?.front?.paused,away:box.classList.contains('live-away'),loaded:set&&Object.keys(set.el)};}
+  get state(){return {name:set?.name,t:set?.front?.currentTime,paused:set?.front?.paused,loaded:set&&Object.keys(set.el)};}
 };
 fetch('vids/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(v=>{vids=v;check();told();}).catch(()=>{});
 })();
