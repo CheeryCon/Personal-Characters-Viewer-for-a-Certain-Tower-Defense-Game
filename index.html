@@ -1310,7 +1310,7 @@ html body #pers .preset{width:100%;margin-top:14px;background:none;border:1px so
 </head>
 <body>
 <button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 35 · 1 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 36 · 1 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" placeholder="Search" aria-label="Search operators by name, class or tag"><div class="lset lstars" role="group" aria-label="Rarity"></div><div class="lset lsort" role="group" aria-label="Sort by"></div></div><div id="cards"></div><div class="lrail" role="group" aria-label="Class"></div></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -1341,6 +1341,10 @@ html body #pers .preset{width:100%;margin-top:14px;background:none;border:1px so
 <button type="button" id="export">Export data</button>
 <p id="exported" role="status"></p>
 <label class="f">Restore from an export file<input type="file" id="import" accept=".json,application/json"></label>
+<h2>Pictures for GitHub</h2>
+<p>Makes small, fast copies of every picture for the public page. Your originals here are not changed.</p>
+<button type="button" id="ghmake">Make GitHub pictures</button>
+<p id="ghmsg" role="status"></p>
 <h2>Delete data</h2>
 <p>Export a backup first. Deleting can’t be undone.</p>
 <label class="f">What to delete<select id="delwhat"></select></label>
@@ -2102,6 +2106,7 @@ function swapPage(change,id){
 // the big picture is made ready as soon as a card is pointed at or touched
 ['pointerover','pointerdown'].forEach(n=>$('cards').addEventListener(n,e=>{
   const id=e.target.closest?.('.opcard')?.dataset.op,o=id&&ops.find(o=>String(o.id)===id),a=o&&realPic(lookArt(o,lookOf(o)));
+  if(o&&!a&&coming(lookArt(o,lookOf(o))))wantPics([lookArt(o,lookOf(o))]);
   if(a&&readyArt.src!==a){readyArt.src=a;readyArt.decode().catch(()=>{});}
 }));
 document.fonts?.ready.then(fitCards);addEventListener('resize',fitCards);
@@ -3918,7 +3923,7 @@ let hasSaved=false,queue=Promise.resolve();
 function persist(){
   return new Promise(done=>{
     if(!canSave)return done(false);
-    try{const x=db.transaction('s','readwrite');x.objectStore('s').put(ops,'ops');x.objectStore('s').put(savedAt,'at');x.oncomplete=()=>{hasSaved=true;done(true);};x.onabort=x.onerror=()=>done(false);}catch(e){done(false);}
+    try{const x=db.transaction('s','readwrite');const pics={};x.objectStore('s').put(walk(ops,v=>{if(!isImage(v))return v;const k=keyOf(v);pics[k]=v;return 'img:'+k;}),'ops');x.objectStore('s').put(pics,'pics');x.objectStore('s').put(savedAt,'at');x.oncomplete=()=>{hasSaved=true;done(true);};x.onabort=x.onerror=()=>done(false);}catch(e){done(false);}
   });
 }
 // ---- online saving, with a progress bar ----
@@ -4022,6 +4027,23 @@ function picturesIn(got){
   if($('wardrobe')&&!$('wardrobe').hidden)wardrobe(true);
   clearTimeout(keep);keep=setTimeout(persist,1500);
 }
+// ---- the pics folder next to this page (made with "Make GitHub pictures" in the private wiki) ----
+const gitFile=(name,v)=>fetch('pics/'+name+'.json'+(v?'?v='+v:''),{cache:v?'default':'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();});
+const gitIndex=/^https?:$/.test(location.protocol)?gitFile('index').catch(()=>null):Promise.resolve(null);
+const gitLoads=new Map(),gitGiven=new Set();
+const gitLoad=(name,v)=>{if(!gitLoads.has(name))gitLoads.set(name,gitFile(name,v).then(o=>{Object.entries(o).forEach(([k,x])=>keys.set(x,k));return o;}).catch(()=>({})));return gitLoads.get(name);};
+// the small pictures start loading straight away, before the list of operators is known
+gitIndex.then(i=>{if(i)gitLoad('library',i.library);});
+async function gitPics(list){
+  const i=await gitIndex,got={};if(!i)return got;
+  const names=new Map(list.map(k=>i.art[k]||['library',i.library]));
+  for(const [name,v] of names){
+    const o=await gitLoad(name,v);
+    // the first time, everything in the file is put in place at once
+    if(!gitGiven.has(name)&&list.some(k=>o[k])){gitGiven.add(name);Object.assign(got,o);}else list.forEach(k=>{if(o[k])got[k]=o[k];});
+  }
+  return got;
+}
 const onWay=new Set();let runs=0;
 async function fetchWanted(){
   if(!getLS('akUrl'))return;
@@ -4031,15 +4053,17 @@ async function fetchWanted(){
     (async()=>{
       try{
         let got;
-        for(let n=1;;n++)try{got=(await ask_server({action:'getImages',keys})).images;break;}catch(e){if(n>=3||!(e instanceof TypeError||e instanceof SyntaxError))throw e;await new Promise(r=>setTimeout(r,n*1500));}
+        got=await gitPics(keys);
+        if(!Object.keys(got).length)for(let n=1;;n++)try{got=(await ask_server({action:'getImages',keys})).images;break;}catch(e){if(n>=3||!(e instanceof TypeError||e instanceof SyntaxError))throw e;await new Promise(r=>setTimeout(r,n*1500));}
         keys.forEach(k=>onWay.delete(k));
+        Object.keys(got).forEach(k=>wanted.delete(k));
         const none=!Object.keys(got).length;
         keys.forEach(k=>{if(!got[k])none?absent.add(k):wanted.add(k);});
         if(none){markPics();library();}else picturesIn(got);
       }catch(e){
         keys.forEach(k=>{onWay.delete(k);failed.add(k);});markPics();library();
         $('sync').textContent='Some pictures could not be loaded: '+e.message;
-      }finally{runs--;fetchWanted();}
+      }finally{runs--;fetchWanted();if(!runs&&!wanted.size&&await gitIndex&&canFlip()){const next=[1,-1].map(d=>neighbor(d)).map(o=>lookArt(o,lookOf(o))).filter(coming);if(next.length)wantPics(next);}}
     })();
   }
 }
@@ -4189,6 +4213,61 @@ $('export').onclick=async()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   $('exported').textContent='Exported '+chosen.length+' operator'+(chosen.length===1?'':'s')+' to '+name+(text?'. It has no pictures, so it does not replace a full backup.':'');
 };
+// ---- pictures for the public page: one zip holding a "pics" folder ----
+// pics/index.json   which file holds which picture
+// pics/text.json    the operators without pictures, so a first visit can start at once
+// pics/library.json every small picture; pics/<operator id>.json that operator's big art
+const crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0;});
+const crc32=b=>{let c=~0;for(const x of b)c=crcTable[(c^x)&255]^(c>>>8);return ~c>>>0;};
+function zipOf(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let at=0;
+  for(const [name,text] of files){
+    const n=enc.encode(name),b=enc.encode(text),head=(sig,more)=>{const v=new DataView(new ArrayBuffer(more?46:30));let p=0;const w2=x=>{v.setUint16(p,x,true);p+=2;},w4=x=>{v.setUint32(p,x,true);p+=4;};
+      w4(sig);if(more)w2(20);w2(20);w2(0x800);w2(0);w2(0);w2(0x5C21);w4(crc);w4(b.length);w4(b.length);w2(n.length);w2(0);if(more){w2(0);w2(0);w2(0);w4(0);w4(at);}return new Uint8Array(v.buffer);};
+    const crc=crc32(b);dir.push(head(0x02014b50,true),n);parts.push(head(0x04034b50,false),n,b);at+=30+n.length+b.length;
+  }
+  const size=dir.reduce((s,x)=>s+x.length,0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,size,true);end.setUint32(16,at,true);
+  return new Blob([...parts,...dir,end.buffer],{type:'application/zip'});
+}
+async function smaller(src,quality){
+  if(!/^data:image\/(png|jpe?g|webp|bmp)/i.test(src))return src;
+  const img=new Image();img.src=src;
+  try{await img.decode();}catch(e){return src;}
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/webp',quality));c.width=c.height=0;
+  if(blob?.type!=='image/webp')return src;
+  const out=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob);});
+  return out.length<src.length?out:src;
+}
+async function makeGitPics(){
+  const say=x=>$('ghmsg').textContent=x;
+  if(!ops.length)return say('No operators yet.');
+  if(unfetched(ops).length){
+    say('Fetching pictures that are only online…');
+    try{await fetchAll(ops);}catch(e){return say('Stopped: '+e.message+'. Nothing was made.');}
+  }
+  const list=ops,synced=+getLS('akSynced')||0,upToDate=!!synced&&+getLS('akLocal')<=synced;
+  const big=new Map(),small=new Map();
+  const isArt=v=>typeof v==='string'&&isImage(v)&&v.startsWith('data:image/');
+  list.forEach(o=>{[o.art1,o.art2,o.art3,...(o.skins||[]).map(k=>k.art)].forEach(v=>{if(isArt(v)&&!big.has(v))big.set(v,String(o.id));});});
+  walk(list,v=>{if(isArt(v)&&!big.has(v))small.set(v,1);return v;});
+  const total=big.size+small.size,lib={},art={},index={version:1,updatedAt:upToDate?synced:0,art:{}};let n=0,was=0,now=0;
+  for(const [v,id] of [...big,...[...small.keys()].map(v=>[v,null])]){
+    const w=await smaller(v,id?.88:.92),k=keyOf(v);was+=v.length;now+=w.length;
+    if(id)(art[id]??={})[k]=w;else lib[k]=w;
+    if(!(++n%4)){say('Making pictures: '+n+' of '+total);await new Promise(r=>setTimeout(r));}
+  }
+  const mark=s=>keyOf(s).split('-')[0],files=[];
+  const add=(name,o)=>{const s=JSON.stringify(o);files.push(['pics/'+name+'.json',s]);return mark(s);};
+  index.text=add('text',{updatedAt:index.updatedAt,ops:walk(list,v=>isImage(v)?'img:'+keyOf(v):v)});
+  index.library=add('library',lib);
+  Object.entries(art).forEach(([id,o])=>{const v=add(id,o);Object.keys(o).forEach(k=>{index.art[k]=[id,v];});});
+  add('index',index);
+  const a=document.createElement('a');a.href=URL.createObjectURL(zipOf(files));a.download='github-pictures.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  say('Done: '+total+' pictures in '+files.length+' files, '+mb(was)+' made into '+mb(now)+'. Unzip github-pictures.zip and upload the pics folder to GitHub, next to index.html.'+(files.length>100?' GitHub takes 100 files at a time, so upload them in parts and index.json last.':'')+(upToDate?'':' This browser has changes that are not synced yet: press Save and sync too.'));
+}
+$('ghmake').onclick=async()=>{const b=$('ghmake');b.disabled=true;try{await makeGitPics();}catch(e){$('ghmsg').textContent='Could not finish: '+e.message;}finally{b.disabled=false;}};
 $('url').value=getLS('akUrl');$('token').value=getLS('akToken');
 $('connect').onclick=()=>{
   const url=$('url').value.trim();
@@ -4281,11 +4360,13 @@ let savedAt='';
   const read=k=>new Promise((ok,no)=>{const r=db.transaction('s').objectStore('s').get(k);r.onsuccess=()=>ok(r.result);r.onerror=no;});
   try{
     db=await open();
-    const [list,at]=await Promise.all([read('ops'),read('at')]);
-    if(list?.length&&String(at||'').startsWith(SCRIPT_URL+'|')){ops=list;savedAt=at;cur=ops[0];start();}
+    const [list,at,pics={}]=await Promise.all([read('ops'),read('at'),read('pics')]);
+    if(list?.length&&String(at||'').startsWith(SCRIPT_URL+'|')){Object.entries(pics).forEach(([k,v])=>keys.set(v,k));ops=walk(list,v=>isKey(v)?pics[v.slice(4)]||v:v);savedAt=at;cur=ops[0];start();}
     canSave=true;
   }catch(e){}
   stopper=new AbortController();began=Date.now();if(!ops.length){window.LOADING=true;library();say('Loading…');}
+  // first visit: start from the copy on GitHub, then ask Google whether there is anything newer
+  if(!ops.length)try{const i=await gitIndex,d=i&&await gitFile('text',i.text);if(d?.ops?.length){ops=real(d.ops);savedAt=SCRIPT_URL+'|'+(d.updatedAt||0);cur=ops[0];window.LOADING=false;start();say('');persist();}}catch(e){}
   try{
     const head=(await call({action:'get',info:true})).meta;
     window.LOADING=false;if(!head)library();
