@@ -1215,7 +1215,7 @@ html body #library .lsort button{flex:none;width:var(--box);padding:0 8px;displa
 #library .lsort button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body #library .lsort [data-libsort=Faction][aria-expanded=true]{background:#434347}html body #library .lsort button.picked{box-shadow:inset 0 -3px #ffc21a}
 #library .lcar{flex:none;width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;opacity:.65;transition:rotate .2s ease,margin .2s ease}#library [aria-expanded=true] .lcar{rotate:225deg;margin-top:4px}
-#library .ldrop{position:absolute;width:max-content;top:calc(100% + 2px);display:grid;gap:2px;max-height:calc(100dvh - 84px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#77787c #1d1d20;background:#1d1d20;box-shadow:0 12px 28px #000b;opacity:0;visibility:hidden;translate:0 -8px;transition:opacity .18s ease,translate .18s ease,visibility 0s .18s}
+#library .ldrop{position:absolute;width:max-content;top:calc(100% + 2px);display:grid;gap:2px;max-height:calc(100dvh - 84px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;background:#1d1d20;box-shadow:0 12px 28px #000b;opacity:0;visibility:hidden;translate:0 -8px;transition:opacity .18s ease,translate .18s ease,visibility 0s .18s}
 #library #lsubs{z-index:7;bottom:10px;width:190px;max-height:none;align-content:start;grid-template-rows:var(--first,74px);grid-auto-rows:var(--row,80px);font-size:17px;gap:4px;overflow:hidden auto;scrollbar-width:none;background:linear-gradient(90deg,#151517d9,#151517f2 40%);box-shadow:none}#library #lsubs::-webkit-scrollbar{display:none}
 html body #library #lsubs button{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:8px;height:auto;padding:0 12px;background:none;color:#b4b6bb;text-align:center;white-space:normal;line-height:1.2;transition:color .15s ease,background .15s ease}
 html body #library #lsubs button:first-child span{grid-column:1/-1}#library #lsubs i{width:40px;height:40px;opacity:.72;transition:opacity .15s ease}#library #lsubs img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
@@ -1292,7 +1292,7 @@ html body #view #hanger{top:8px;width:calc(var(--hb)*1.6);height:var(--hb)}html 
 html body #view #livebtn{top:8px;left:calc(50% + var(--hb)*.8 + 4px);width:var(--hb);height:var(--hb)}html body #view #livebtn svg{width:58%;height:auto}
 html body:has(#view:not([hidden])) #burger::after,html body #view #hanger::after{content:'';position:absolute;inset:-8px -9px -9px}html body #view #livebtn::after{content:'';position:absolute;inset:-8px -9px -9px 0}
 html body #view #hanger:has(+#livebtn:not([hidden]))::after{right:0}
-html body:has(#view:not([hidden])) nav{top:calc(14px + var(--hb) + env(safe-area-inset-top,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important}html body #view #wardrobe{top:calc(14px + var(--hb))}
+html body:has(#view:not([hidden])) nav{top:calc(14px + var(--hb) + env(safe-area-inset-top,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important}html body #view #wardrobe{top:calc(14px + var(--hb));gap:4px;padding:4px}html body #view #wardrobe button{width:62px;min-width:0;min-height:0;padding:3px;font-size:11px;line-height:1.25}html body #view #wardrobe p{padding:2px 6px;font-size:12px}
 }
 /* pictures behind the operator */
 #opbacks{position:absolute;inset:0;overflow:hidden;background:inherit;pointer-events:none}#opbacks>*{position:absolute;inset:0;width:100%;height:100%;min-width:0;object-fit:cover;opacity:0}#opbacks>.on{opacity:1}#opbacks>.shapes{background:inherit}#opbacks>.blank{background:#1d1d20}html body #opbacks>img[src^="img:"]{visibility:hidden}
@@ -1320,7 +1320,7 @@ html body #pers .pswitch{display:flex;align-items:center;justify-content:space-b
 /* phones: a slim panel at the side, so the cards stay in sight */
 @media (max-height:520px){#pers{width:292px;left:6px;top:calc(48px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 54px);font-size:14.5px}#pers header{padding:5px 6px 5px 11px}#pers header b{font-size:16px}#pers header small{display:inline;font-size:13px}html body #pers header button{height:34px}html body #pers header [data-persshut]{width:36px}html body #pers .ptabs button{height:34px}#pers .ptabs{padding:0 10px}#pers .pbody{padding:9px 10px;gap:9px}#pers h3{margin-bottom:4px;font-size:14.5px}#pers h3 small{font-size:12.5px}#pers .ppics{gap:4px}html body #pers .ppics button{padding:4px 1px 2px;font-size:12.5px}#pers .ppics svg{height:36px}#pers .ppics span{margin-top:1px}#pers .pbacks :is(img,i){height:58px}html body #pers .prow button{height:38px}}
 /* a turned box only follows the finger when both directions may scroll */
-.phone #library #cards{overflow:auto}
+.phone #library #cards,.phone #library .ldrop,.phone #library #lsubs{overflow:auto}
 .phone .stage .art,html.phone body .trust,html.phone body .trust input[type=range]{touch-action:none}
 @media (prefers-reduced-motion:reduce){#pers,#pers *,html body #pers .plive .prow button{transition:none!important}}
 @property --c1{syntax:'<color>';inherits:true;initial-value:#85898f}@property --c2{syntax:'<color>';inherits:true;initial-value:#54575d}@property --c3{syntax:'<color>';inherits:true;initial-value:#2f3034}
@@ -1337,12 +1337,64 @@ html body #pers .pswitch{display:flex;align-items:center;justify-content:space-b
 :root.merging::view-transition-new(hudl){animation:fromleft .26s .12s cubic-bezier(.2,.7,.2,1) both}:root.merging::view-transition-new(hudr){animation:fromright .26s .12s cubic-bezier(.2,.7,.2,1) both}:root.merging::view-transition-new(hanger),:root.merging::view-transition-new(livebtn){animation:cardgone .2s .16s linear reverse both}
 @keyframes cardgone{to{opacity:0}}@keyframes fromleft{from{opacity:0;translate:-28px 0}}@keyframes fromright{from{opacity:0;translate:28px 0}}
 #edit,#settings,#editThis,#syncbar{display:none!important}
+/* ---- change art and big picture: one flat bar, like the buttons in the game ---- */
+html body #view :is(#hanger,#expand){top:10px;left:50%;transform:none;translate:none;width:80px;height:42px;margin:0;padding:0;border:0;border-radius:0;background:#2f2f2f;color:#fff;box-shadow:0 4px 8px #0006;display:grid;place-items:center;transition:background .15s ease,color .15s ease,opacity .25s ease}
+html body #view #hanger{margin-left:-80px}html body #view #expand{position:absolute;z-index:9;cursor:pointer}
+#expand::before{content:'';position:absolute;left:0;top:24%;bottom:24%;width:1px;background:#ffffff40}
+html body #view #hanger svg{width:auto;height:58%}html body #view #expand svg{width:auto;height:60%}
+html body #view #hanger[aria-expanded=true]{background:#fff;color:#1d1d20}
+html body #view :is(#hanger,#expand):active{background:#4a4a4d;color:#fff}
+@media (hover:hover){html body #view :is(#hanger:not([aria-expanded=true]),#expand):hover{background:#434347}}
+html body #view #hanger::after{content:'';position:absolute;inset:-8px 0 -9px -9px}html body #view #expand::after{content:'';position:absolute;inset:-8px -9px -9px 0}
+@media (max-height:520px) and (orientation:landscape){html body #view :is(#hanger,#expand){top:8px;width:calc(var(--hb)*1.75);height:var(--hb)}html body #view #hanger{margin-left:calc(var(--hb)*-1.75)}}
+:root.merging #expand{view-transition-name:expand}:root.merging::view-transition-old(expand){animation:cardgone .12s linear both}:root.merging::view-transition-new(expand){animation:cardgone .2s .16s linear reverse both}
+/* ---- big picture ---- */
+#view{--bu:min(1vh,.6vw)}
+html body #view:is(.big,.bigout) :is(.hl,.hr){transition:opacity .28s ease,transform .32s cubic-bezier(.3,.1,.15,1)}
+html body #view.big .hl{opacity:0;pointer-events:none;transform:translateX(-24px)}html body #view.big .hr{opacity:0;pointer-events:none;transform:translateX(24px)}
+html body #view.big :is(#hanger,#expand){opacity:0;pointer-events:none}html body #view.big #info{display:none}
+#burger{transition:opacity .25s ease}html body:has(#view.big:not([hidden])) #burger{opacity:0;pointer-events:none}
+html body #view.big #art{touch-action:none}
+html body #view.big #faction{opacity:0}
+#pic{position:absolute;inset:0;z-index:20;pointer-events:none;opacity:0;visibility:hidden;color:#fff;font:400 16px/1.2 'WikiBody','Roboto Condensed','Arial Narrow',sans-serif;transition:opacity .2s ease,visibility 0s .2s}
+.big #pic{opacity:1;visibility:visible;transition:opacity .35s ease .1s,visibility 0s}
+#pic::before,#pic:has(#anims:not([hidden]))::after{content:'';position:absolute;bottom:0;transition:opacity .4s ease}
+#pic::before{left:0;width:min(62%,calc(var(--bu)*120));height:62%;background:radial-gradient(ellipse at 0 100%,#000c,#0007 38%,#0000 70%)}
+#pic:has(#anims:not([hidden]))::after{right:0;width:min(40%,calc(var(--bu)*72));height:48%;background:radial-gradient(ellipse at 100% 100%,#000c,#0007 40%,#0000 70%)}
+html body #pic button{margin:0;padding:0;min-width:0;min-height:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;pointer-events:auto}#pic button:focus-visible{outline:2px solid #ffc21a;outline-offset:3px}
+html body #pic #picback{position:absolute;z-index:1;left:calc(var(--bu)*2.8);top:calc(var(--bu)*2.2);width:calc(var(--bu)*20.5);height:calc(var(--bu)*7);min-width:84px;min-height:32px;padding-left:calc(var(--bu)*2.6);display:grid;place-items:center start;background:#2f2f2f;box-shadow:0 3px 7px #0007;transition:opacity .4s ease}#picback svg{height:62%;width:auto}#picback::after{content:'';position:absolute;inset:-8px -10px}
+#credit{position:absolute;z-index:1;left:calc(var(--bu)*4.5);bottom:calc(var(--bu)*4.5);max-width:60%;text-shadow:0 1px 3px #000c;translate:0 10px;transition:translate .4s cubic-bezier(.2,.8,.2,1) .1s,opacity .25s ease}.big #credit{translate:0 0}
+#credit>b{display:block;font:700 clamp(26px,calc(var(--bu)*9.5),68px)/1.1 'WikiName','WikiBody',sans-serif!important}
+#credit>span{display:block;color:#d6d7da;font-size:clamp(13px,calc(var(--bu)*3.7),23px)}
+#credit .by{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .7em;margin-top:.45em;padding-top:.45em;border-top:1px solid #fff6}
+html body #pic #credit .by button{position:relative;font-weight:600;font-size:1.2em;color:#fff;text-shadow:inherit;text-decoration:none}#credit .by button::after{content:'';position:absolute;inset:-12px -8px}
+@media (hover:hover){html body #pic #credit .by button:hover{color:#ffc21a}}
+#anims{position:absolute;z-index:1;right:calc(var(--bu)*4);bottom:calc(var(--bu)*3.4);display:flex;align-items:center;gap:calc(var(--bu)*4.6);transition:opacity .4s ease}#anims[hidden]{display:none}
+#anims i{width:1px;height:calc(var(--bu)*3);background:#fff6}#anims button{position:relative}#anims button::after{content:'';position:absolute;inset:-12px -10px}
+#anims svg{display:block;height:clamp(24px,calc(var(--bu)*6.4),46px);width:auto;overflow:visible;filter:drop-shadow(0 0 2px #000c) drop-shadow(0 1px 4px #0009);transition:scale .15s ease}#anims .af{fill:currentColor}#anims .as{fill:none;stroke:currentColor;stroke-width:4}#anims button:active svg{scale:.88}
+#view.idle :is(#picback,#anims,#credit),#view.idle #pic::before,#view.idle #pic:has(#anims)::after{opacity:0}html body #view.idle #pic button{pointer-events:none}
+html body #view.swiping #credit{opacity:0}
+/* ---- an illustrator's page ---- */
+.ahead{display:flex;align-items:center;gap:16px;margin:4px 0 10px}.ahead>div{min-width:0}html body .ahead h2{margin:0;padding:0;border:0;font-size:1.9rem;line-height:1.15;text-align:left;overflow-wrap:anywhere}html body .ahead h2::before,html body .ahead h2::after{content:none}.ahead small{color:var(--dim);font-size:.9rem}
+html body .ahead button{flex:none;width:78px;height:38px;margin:0;padding:0 0 0 12px;border:0;border-radius:0;background:#2f2f2f;color:#fff;display:grid;place-items:center start;box-shadow:0 3px 7px #0004}.ahead svg{height:22px;width:auto}
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:8px 0 18px}
+html body .works button{position:relative;display:block;width:100%;aspect-ratio:1/1.9;margin:0;padding:0;border:0;border-bottom:3px solid var(--r);border-radius:0;overflow:hidden;background:linear-gradient(#85898f,#54575d 55%,#2f3034);color:#fff;text-align:left;cursor:pointer}
+.works img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:scale .25s ease}.works img[src^="img:"]{visibility:hidden}.works img.face{height:auto;aspect-ratio:1;top:14%}.works i{position:absolute;inset:0;display:grid;place-items:center;font:400 44px 'WikiBody',sans-serif;font-style:normal;padding-bottom:30%}
+.works span{position:absolute;inset:auto 0 0;height:84px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 7px 5px;background:linear-gradient(#0000,#0b0b0dd9 52%,#0b0b0df2);white-space:nowrap}
+.works b{color:#fff;font:700 20px/1.2 'WikiName','WikiBody',sans-serif!important}.works small{color:#c9cace;font:600 12.5px/1.25 'WikiBody','Roboto Condensed','Arial Narrow',sans-serif!important}
+@media (hover:hover){.works button:hover img{scale:1.05}}html body .works button:focus-visible{outline:3px solid #ffc21a;outline-offset:2px}
+/* dark like the library, with the heading beside the menu button */
+html:has(#tag:not([hidden]) .ahead),body:has(#tag:not([hidden]) .ahead){background:#1d1d20;color:#fff;--ink:#fff;--dim:#b9bbc0}
+html body:has(#tag:not([hidden]) .ahead){padding-top:0!important}#tag:has(.ahead){max-width:1240px;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 20px 68px}
+.ahead{min-height:48px;margin:0 0 6px}#tag .ahead~h3{margin:12px 0 0;color:#fff}
+@media (max-height:520px){.works{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}html body .ahead h2{font-size:1.6rem}}
+@media (prefers-reduced-motion:reduce){#pic,#pic *,html body #view:is(.big,.bigout) :is(.hl,.hr),.works img{transition:none!important}}
 </style>
 <script>/* fetch every weight now, so bold words are ready the first time they show */document.fonts?.forEach(f=>f.load().catch(()=>{}));</script>
 </head>
 <body>
 <button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 47 · 1 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 51 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -1350,10 +1402,19 @@ html body #pers .pswitch{display:flex;align-items:center;justify-content:space-b
 <main id="view" hidden>
 <div class="wrap"><div class="stage">
   <div class="art" id="art"></div>
-  <button type="button" id="hanger" aria-label="Change art" aria-expanded="false"><svg viewBox="0 0 32 24" width="32" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6a3 3 0 1 1 3 3v3L3 20h26L16 12"/></svg></button>
+  <button type="button" id="hanger" aria-label="Change art" title="Change art" aria-expanded="false"><svg viewBox="0 0 38 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 6.4a3.9 3.9 0 1 1 5.6 3.6c-1.2.6-1.8 1.3-1.8 2.7l15.5 8.8c2 1.2 1.2 4.3-1.2 4.3H4.7c-2.4 0-3.2-3.1-1.2-4.3L19 12.7"/></svg></button>
+  <button type="button" id="expand" aria-label="Big picture" title="Big picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15.5 15.5L21 21M10 6.8v6.4M6.8 10h6.4"/><circle cx="10" cy="10" r="7"/></svg></button>
   <div id="wardrobe" hidden></div>
   <div class="hl" id="hudL"></div><div class="hr" id="hudR"></div>
   <div id="info" hidden></div>
+  <div id="pic" inert>
+    <button type="button" id="picback" aria-label="Close big picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2L6 12l9 10"/></svg></button>
+    <div id="credit"></div>
+    <div id="anims" role="group" aria-label="Animation" hidden>
+      <button type="button" data-anim="Special" aria-label="Play the special animation" title="Special"><svg viewBox="-4 -1 48 60" aria-hidden="true"><path class="af" d="M.6.4h38.8V4H.6zM.6 53.6h38.8v3.6H.6zM9.6 17h20.8L20 27.6zM9.4 43h21.2v9.4H9.4z"/><path class="as" d="M6 4v18l10.5 7L6 36.4V54M34 4v18l-10.5 7L34 36.4V54"/></svg></button><i></i>
+      <button type="button" data-anim="Interact" aria-label="Play the touch animation" title="Touch"><svg viewBox="-7 -1 48 60" aria-hidden="true"><path class="as" d="M7.4 28H3.6V2.4H29V28H19.4"/><path class="af" d="M11 21.6a2.6 2.6 0 0 1 5.2 0v11q2.2-1.6 4.4.6 2-1.2 4.2.8 1.8-.8 3.6 1 4.4-.4 4.6 3.5v17.1q0 2.8-2.8 2.8h-17q-1.2 0-2.2-1.2L1.2 47.4q-1.6-2.2.2-3.8 1.7-1.2 3.6 0L11 48z"/></svg></button>
+    </div>
+  </div>
 </div></div>
 <button type="button" id="editThis">Edit</button>
 </main>
@@ -1396,6 +1457,50 @@ const av=(src,name)=>src?'<img class="av" alt="" src="'+esc(src)+'">':'<span cla
 const SELF=/_self\s*$/i,tagName=t=>String(t).replace(SELF,'').trim();
 // range and target changes only ever affect the operator, so they need no _self
 const isSelf=t=>SELF.test(t)||/^#?(range|target)/i.test(t);
+// ---- illustrators ----
+// who drew a look: 1, 3 and 2 are the Elite 0, 1 and 2 art, 's0', 's1'... the skins
+const lookName=(o,e)=>typeof e==='string'?o.skins?.[+e.slice(1)]?.name||'Skin':e===1?'Elite 0':e===3?'Elite 1':'Elite 2';
+const sameName=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+function artistOf(o,e){
+  if(typeof e!=='string')return String(o['artist'+e]||'').trim();
+  const x=o.skins?.[+e.slice(1)];if(!x)return '';
+  return String(x.artist||Object.entries(o.skinArtists||{}).find(([n])=>sameName(n,x.name))?.[1]||'').trim();
+}
+// several illustrators of one picture are written with 、 between them
+const artists=v=>String(v||'').split('、').map(x=>x.trim()).filter(Boolean);
+function artistPage(name){
+  const by=(o,e)=>artists(artistOf(o,e)).some(x=>sameName(x,name)),arts=[],skins=[];
+  [...ops].sort((a,b)=>(parseInt(b.rarity)||0)-(parseInt(a.rarity)||0)||byName(a,b)).forEach(o=>{
+    // an operator is there once, with the look last chosen in the library when this illustrator drew it
+    const e=[lookOf(o),2,1,3].find(e=>typeof e==='number'&&(e===2?hasE2(o):o['art'+e])&&by(o,e));if(e)arts.push([o,e]);
+    (o.skins||[]).forEach((x,i)=>{if(x.art&&by(o,'s'+i))skins.push([o,'s'+i]);});
+  });
+  const card=([o,e])=>{
+    const use=v=>realPic(v)||(coming(v)?v:''); // one still online is fetched by itself once it is on the page
+    const tall=use(ownPortrait(o,e)),x=typeof e==='string'?o.skins[+e.slice(1)]:null,face=tall?'':use(x?x.icon:e===1?o.icon:e===3?o.icon3||o.icon:o.icon2||o.icon);
+    // name and, under it, the title or the faction, as on a library card; an outfit has its own name there
+    const m=/^(.+?)\s+(the\s+.+)$/i.exec(String(o.name||'').trim()),under=x?lookName(o,e):m?m[2]:factionOf(o);
+    return '<button type="button" data-work="'+esc(e)+'" data-workop="'+esc(o.id)+'" style="--r:'+(RARITY[rareOf(o)]||'#77777c')+'">'+(tall||face?'<img alt=""'+(tall?'':' class="face"')+' src="'+esc(tall||face)+'">':'<i>'+esc(String(o.name||'?')[0])+'</i>')+'<span><b>'+esc(m?m[1]:o.name)+'</b>'+(under?'<small>'+esc(under)+'</small>':'')+'</span></button>';
+  };
+  const count=(k,w)=>k?k+' '+w+(k===1?'':'s'):'';
+  const part=(title,list)=>list.length?'<h3>'+title+'</h3><div class="works">'+list.map(card).join('')+'</div>':'';
+  $('tag').innerHTML='<div class="ahead"><button type="button" data-pageback aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2L6 12l9 10"/></svg></button><div><small>Illustrator</small><h2>'+esc(name)+'</h2><small>'+[count(arts.length,'operator'),count(skins.length,'outfit')].filter(Boolean).join(' · ')+'</small></div></div>'
+    +part('Operators',arts)+part('Outfits',skins);
+  tab('tag');scrollTo(0,0);fitWorks();
+}
+// a name wider than its card gets smaller, as in the library
+function fitWorks(){
+  $('tag').querySelectorAll('.works :is(b,small)').forEach(t=>{t.style.removeProperty('font-size');const room=t.parentNode.clientWidth-14,w=t.offsetWidth;if(w>room)t.style.setProperty('font-size',parseFloat(getComputedStyle(t).fontSize)*room/w+'px','important');});
+}
+addEventListener('resize',fitWorks);document.fonts?.ready.then(fitWorks);
+// opens an operator in big picture, on the look that was chosen
+function showWork(id,e){
+  const o=ops.find(o=>String(o.id)===id);if(!o)return;
+  cur=o;shown=null;view();
+  const need=e===2?2:e===3?1:0;if(promo<need){lvs[promo]=lv;promo=need;lv=lvs[promo]??null;}
+  elite=e;view();tab('view');setBig(true);
+}
+function pageBack(){trail.pop();const t=trail.at(-1)||'library';swapPage(()=>tab(t),t==='library'?cur.id:null);}
 function tagPage(tag){
   const name=tagName(tag),key=name.toLowerCase();
   const section=(title,self)=>{
@@ -1526,13 +1631,21 @@ function underline(t,changed){
   box.showModal();
 }
 let gridAt=0;
+// the pages opened after the library, oldest first; the phone's Back button goes back through them
+const trail=[];let backSync=()=>{};
+// big picture: whether it is open, and how the art is zoomed and moved there (x and y: how far its middle is from the usual place)
+let big=false,setBig=()=>{},bigText=()=>{};const bigView={z:1,x:0,y:0,base:null};
 function tab(t){
+  if(big&&t!=='view')setBig(false);
   const left=!$('library').hidden&&t!=='library';if($(t).hidden)persShut();if(left)gridAt=$('cards').scrollLeft;
   ['library','view','edit','tag','settings'].forEach(i=>$(i).hidden=i!==t);
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));
   if(t==='library'||left)scrollTo(0,0);
   if(t==='library'){fitCards();if(gridAt)$('cards').scrollLeft=gridAt;gridAt=0;}
   if(t==='view')frameHeads();
+  // framing art borrows the operator page, which is not a step of its own
+  if(!adjusting){const i=trail.indexOf(t);if(t==='library')trail.length=0;else if(t==='tag'||t==='view'&&trail.at(-1)==='tag'){/* from a list page to an operator and back to the list */if(i>=0)trail.splice(i,1);trail.push(t);}else if(i<0)trail.push(t);else trail.length=i+1;}
+  backSync();
 }
 const byName=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{sensitivity:'base',numeric:true});
 // the card shows the head icon of the look last chosen for that operator
@@ -1583,6 +1696,7 @@ function art(){
     main.querySelector('img').animate([{opacity:0},{opacity:1}],how);
     old.animate([{opacity:1},{opacity:0}],{...how,fill:'forwards'}).onfinish=()=>old.remove();
   }
+  bigView.z=1;bigView.x=bigView.y=0;bigText();
   setTimeout(warmArt,60);
 }
 // decode every art that can be switched to next (this operator and both neighbours) ahead of time
@@ -4439,6 +4553,9 @@ document.addEventListener('click',e=>{
   if('flip' in d)flip(b.classList.contains('prev')?-1:1);
   if(b.id==='editThis'){draft=structuredClone(cur);form();tab('edit');scrollTo(0,0);}
   if(d.tag)tagPage(d.tag);
+  if(d.artist)swapPage(()=>artistPage(d.artist),null);
+  if(d.work)swapPage(()=>showWork(d.workop,d.work[0]==='s'?d.work:+d.work),null);
+  if('pageback' in d)pageBack();
   if(d.go==='talents'){if(!modShown)modSel=defOf();renderMod();showMod(!modShown);}
   else if(d.go)goTo(d);
   if(d.mod!==undefined){const shut=modShown&&modSel===+d.mod;if(!shut){modSel=+d.mod;modDetails=false;renderMod();}showMod(!shut);}
@@ -4504,6 +4621,52 @@ document.addEventListener('click',e=>menuOpen(!!e.target.closest('#burger')&&!na
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false);});
 // Escape folds the module section
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modOpen())showMod(false);});
+// phones: Back closes what is open, then goes back a page, and leaves the wiki only from the library.
+// The browser's history holds one step for every open page or pop-up; 'have' is how many it holds now
+if(window.PHONE)try{
+  const top=parent,past=top.history,$q=q=>document.querySelector(q);
+  // what Back closes, the front one first: [is it open, close it]
+  const pops=[
+    [()=>$q('#headpick'),()=>$q('#headpick').remove()],
+    [()=>$q('dialog[open]'),()=>$q('dialog[open]').close()],
+    [()=>$q('.termpop:not([hidden])'),()=>window.closeTerms()],
+    [()=>$q('.rangeover:not([data-closing])'),()=>shutRange()],
+    [()=>$q('.sumover:not([data-closing])'),()=>shutSummon()],
+    [()=>$q('#adjust'),()=>closeAdjust(false)],
+    [()=>navEl.classList.contains('open'),()=>menuOpen(false)],
+    [()=>!$('pers').hidden,()=>persShut()],
+    [()=>$q('#settings:not([hidden]) #ask:not([hidden])'),()=>unask()],
+    [()=>$q('#view:not([hidden]) #wardrobe:not([hidden])'),()=>wardrobe(false)],
+    [()=>big&&!$('view').hidden,()=>setBig(false)],
+    [()=>!$('view').hidden&&[...document.querySelectorAll('#hudR .menu[open]')].some(m=>!m.closing),()=>shutMenus()],
+    [()=>!$('library').hidden&&libDrop,()=>{libDrop='';libOpens();}]
+  ];
+  const want=()=>trail.length+pops.filter(p=>p[0]()).length;
+  let have=past.state?.akBack||0,going=0,later=0;
+  past.replaceState({akBack:have},'');
+  const match=()=>{
+    if(going)return;
+    clearTimeout(later);
+    while(have<want())past.pushState({akBack:++have},'');
+    // closed by a tap: drop its step too. It waits a moment, as another one often opens right away
+    if(have>want())later=setTimeout(()=>{
+      const n=want()-have;if(n>=0)return match();
+      going=setTimeout(()=>{going=0;have=want();past.replaceState({akBack:have},'');},1000);
+      past.go(n);
+    },350);
+  };
+  top.addEventListener('popstate',e=>{
+    const own=going;clearTimeout(going);clearTimeout(later);going=0;have=e.state?.akBack||0;
+    if(!own)for(let i=0;i<12&&want()>have;i++){
+      const open=pops.find(p=>p[0]());if(open){open[1]();continue;}
+      if(!trail.length)break;
+      trail.pop();const t=trail.at(-1)||'library';swapPage(()=>tab(t),t==='library'?cur.id:null);
+    }
+    match();
+  });
+  let soon=0;backSync=()=>{clearTimeout(soon);soon=setTimeout(match,30);};
+  ['click','pointerup','keyup','close'].forEach(n=>addEventListener(n,()=>backSync(),true));
+}catch(e){}
 function start(){
   showBack();
   document.querySelector('[data-tab=view]').hidden=!ops.length;
@@ -4627,6 +4790,93 @@ $('art').addEventListener('pointerup',e=>{
 });
 $('art').addEventListener('pointercancel',()=>{drag=null;snapBack();});
 
+// ---- big picture: only the art, with the illustrator ----
+{
+  const page=$('view'),stage=page.querySelector('.stage'),V=bigView;
+  let gliding=0,sleep=0,out=0,look=0;
+  const stop=()=>{cancelAnimationFrame(gliding);gliding=0;};
+  const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const least=()=>{const b=V.base;return b?Math.min(1,b.W/b.w,b.H/b.h):1;};
+  // keeps the picture on the screen; smaller than the screen it moves to the middle
+  const hold=()=>{
+    const b=V.base;if(!b)return;const lo=least(),t=lo<1?Math.min(1,Math.max(0,(V.z-lo)/(1-lo))):1;
+    const keep=(now,c,size)=>{const slack=Math.max(0,size/2),p=V.z>=1?c:c*t;return Math.min(Math.max(slack,p)-c,Math.max(Math.min(-slack,p)-c,now));};
+    V.x=keep(V.x,b.cx-b.W/2,b.w*V.z-b.W);V.y=keep(V.y,b.cy-b.H/2,b.h*V.z-b.H);
+  };
+  const zoomTo=(n,px,py)=>{
+    const b=V.base;if(!b)return;const was=V.z;V.z=Math.min(5,Math.max(least(),n));
+    const k=V.z/was;V.x+=(px-b.cx-V.x)*(1-k);V.y+=(py-b.cy-V.y)*(1-k);hold();frameHeads();
+  };
+  const glide=(z,x,y)=>{
+    stop();const a=[V.z,V.x,V.y],t0=performance.now(),set=e=>{V.z=a[0]+(z-a[0])*e;V.x=a[1]+(x-a[1])*e;V.y=a[2]+(y-a[2])*e;frameHeads();};
+    if(calm()||Math.abs(a[0]-z)+Math.abs(a[1]-x)+Math.abs(a[2]-y)<.01){set(1);return;}
+    const go=t=>{const k=Math.min(1,Math.max(0,(t-t0)/300));set(1-(1-k)**3);gliding=k<1?requestAnimationFrame(go):0;};gliding=requestAnimationFrame(go);
+  };
+  const awake=()=>{page.classList.remove('idle');clearTimeout(sleep);if(big)sleep=setTimeout(()=>page.classList.add('idle'),3000);};
+  const anims=()=>{const L=window.liveArt;let any=false;$('anims').querySelectorAll('button').forEach(b=>{b.hidden=!L?.can?.(b.dataset.anim);any||=!b.hidden;});$('anims').querySelector('i').hidden=!!$('anims').querySelector('button[hidden]');$('anims').hidden=!any;};
+  bigText=()=>{
+    if(!big)return;
+    const who=artists(artistOf(cur,elite));
+    $('credit').innerHTML='<b>'+esc(cur.name)+'</b><span>'+esc(lookName(cur,elite))+'</span>'+(who.length?'<span class="by">Illustrator '+who.map(w=>'<button type="button" data-artist="'+esc(w)+'" title="Everything by '+esc(w)+'">'+esc(w)+'</button>').join('')+'</span>':'');
+    anims();
+  };
+  setBig=on=>{
+    if(big===on)return;big=on;
+    page.classList.toggle('big',on);page.classList.remove('idle');clearTimeout(out);
+    page.classList.toggle('bigout',!on);if(!on)out=setTimeout(()=>page.classList.remove('bigout'),340);
+    $('pic').inert=!on;[$('hudL'),$('hudR'),$('hanger'),$('expand'),$('burger')].forEach(x=>x.inert=on);
+    clearInterval(look);if(on){wardrobe(false);closePops();persShut();bigText();look=setInterval(anims,400);}
+    if(!page.hidden)glide(1,0,0);else{stop();V.z=1;V.x=V.y=0;}
+    awake();if(!page.hidden)(on?$('picback'):$('expand')).focus({preventScroll:true});
+    backSync();
+  };
+  $('expand').onclick=()=>setBig(true);$('picback').onclick=()=>setBig(false);
+  $('anims').onclick=e=>{const b=e.target.closest('button');if(b)window.liveArt?.press(b.dataset.anim);};
+  document.addEventListener('keydown',e=>{if(big&&e.key==='Escape')setBig(false);});
+  addEventListener('resize',()=>{if(!big)return;stop();V.z=1;V.x=V.y=0;frameHeads();});
+  // At the usual size a swipe still changes operator. Two fingers, or any zoom, take over from that
+  const down=new Map(),spot=e=>{const r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+  let own=false,moved=false,woke=false,start=null,tap=null,once=0;
+  stage.addEventListener('pointerdown',e=>{
+    if(!big)return;
+    const slept=page.classList.contains('idle');awake();
+    if(e.target.closest('#pic button')||e.pointerType==='mouse'&&e.button)return;
+    const p=spot(e);if(!down.size){woke=slept;moved=false;start=p;own=Math.abs(V.z-1)>.01||Math.hypot(V.x,V.y)>1;}
+    down.set(e.pointerId,p);stop();
+    if(down.size===2&&!own){
+      own=true;const a=$('art');
+      if(drag){drag=null;dropGhost();a.style.transition='none';a.style.transform=a.style.opacity=a.style.background='';swiping(false);a.offsetWidth;a.style.transition='';}
+    }
+    if(own){e.stopPropagation();try{$('art').setPointerCapture(e.pointerId);}catch(x){}}
+  },true);
+  stage.addEventListener('pointermove',e=>{
+    if(!big)return;const was=down.get(e.pointerId);if(!was){if(e.pointerType==='mouse')awake();return;}
+    const p=spot(e);awake();
+    if(!moved&&Math.hypot(p.x-start.x,p.y-start.y)<6&&down.size===1){if(own)e.stopPropagation();return;}
+    moved=true;down.set(e.pointerId,p);if(!own)return;
+    e.stopPropagation();
+    if(down.size===1){V.x+=p.x-was.x;V.y+=p.y-was.y;hold();frameHeads();return;}
+    const o=[...down].find(([id])=>id!==e.pointerId)[1];
+    V.x+=(p.x-was.x)/2;V.y+=(p.y-was.y)/2;
+    zoomTo(V.z*Math.hypot(p.x-o.x,p.y-o.y)/Math.max(1,Math.hypot(was.x-o.x,was.y-o.y)),(p.x+o.x)/2,(p.y+o.y)/2);
+  },true);
+  const lift=e=>{
+    if(!down.delete(e.pointerId))return;if(own)e.stopPropagation();if(down.size||!big)return;
+    if(e.type!=='pointerup'||moved){tap=null;return;}
+    const p=spot(e),now=e.timeStamp;clearTimeout(once);
+    if(tap&&now-tap.t<320&&Math.hypot(p.x-tap.x,p.y-tap.y)<30){
+      tap=null;if(Math.abs(V.z-1)>.01||Math.hypot(V.x,V.y)>1){glide(1,0,0);return;}
+      const a=[V.z,V.x,V.y];zoomTo(2.2,p.x,p.y);const b=[V.z,V.x,V.y];[V.z,V.x,V.y]=a;glide(...b);return;
+    }
+    tap={...p,t:now};
+    // one tap plays the touch animation, as on the operator page, unless it only brought the buttons back
+    if(!woke)once=setTimeout(()=>{if(big)window.liveArt?.press?.('Interact');},330);
+  };
+  ['pointerup','pointercancel'].forEach(n=>stage.addEventListener(n,lift,true));
+  stage.addEventListener('click',e=>{if(big&&e.target.closest('#art'))e.stopPropagation();},true);
+  ['touchstart','touchmove'].forEach(n=>stage.addEventListener(n,e=>{if(big)e.stopPropagation();},{capture:true,passive:true}));
+  stage.addEventListener('wheel',e=>{if(!big)return;e.preventDefault();e.stopPropagation();stop();awake();const p=spot(e);zoomTo(V.z*Math.exp(-(e.deltaMode?e.deltaY*30:e.deltaY)*.0016),p.x,p.y);},{capture:true,passive:false});
+}
 // auto framing: the marked head is drawn as tall as the level circle and level with it
 // visible (non-transparent) part of an art, as fractions: left, top, right, bottom
 const bounds=new Map();
@@ -4670,8 +4920,15 @@ function frameHeads(){
     const S=stage.clientWidth,H=stage.clientHeight,F=fullFrame(S,H),r=place(F.RW,F.RH,img,f,lvc.getBoundingClientRect().height/F.k,adj);
     img.style.objectPosition='center';
     img.style.width=F.RW+'px';img.style.height=F.RH+'px';img.style.maxWidth=img.style.maxHeight='none';
+    let at={x:F.ox+F.k*r.tx,y:F.oy+F.k*r.ty,s:F.k*r.s};
+    if(box.id==='art'){
+      // where the drawn part of the art is without any zoom, then the zoom of big picture around its middle
+      const q=Math.min(F.RW/img.naturalWidth,F.RH/img.naturalHeight),w=img.naturalWidth*q,h=img.naturalHeight*q,v=visible(img),{z,x,y}=bigView;
+      const b=bigView.base={w:(v[2]-v[0])*w*at.s,h:(v[3]-v[1])*h*at.s,cx:at.x+at.s*((F.RW-w)/2+(v[0]+v[2])/2*w),cy:at.y+at.s*((F.RH-h)/2+(v[1]+v[3])/2*h),W:S,H};
+      at={x:b.cx+x+(at.x-b.cx)*z,y:b.cy+y+(at.y-b.cy)*z,s:at.s*z};
+    }
     img.style.setProperty('transform-origin','0 0','important');
-    img.style.setProperty('transform','translate('+(F.ox+F.k*r.tx-box.offsetLeft-img.offsetLeft)+'px,'+(F.oy+F.k*r.ty-box.offsetTop-img.offsetTop)+'px) scale('+F.k*r.s+')','important');
+    img.style.setProperty('transform','translate('+(at.x-box.offsetLeft-img.offsetLeft)+'px,'+(at.y-box.offsetTop-img.offsetTop)+'px) scale('+at.s+')','important');
   });
 }
 new MutationObserver(frameHeads).observe($('view'),{childList:true,subtree:true});
@@ -4682,7 +4939,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-head]');if(!b)return;
   const n=b.dataset.head,d=draft,note=$('head'+n);
   if(!d['art'+n]){note.textContent='Add the art first';return;}
-  const o=document.createElement('div');
+  const o=document.createElement('div');o.id='headpick';
   o.style.cssText='position:fixed;inset:0;z-index:99;background:#000e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px';
   o.innerHTML='<p>Click the top of the head (hair, not weapons or ears)</p><img alt="" style="max-width:94vw;max-height:80vh;cursor:crosshair;background:#555"><button type="button">Cancel</button>';
   const img=o.querySelector('img'),pts=[];img.src=d['art'+n];
