@@ -1267,6 +1267,16 @@ html body #library .opcard small{line-height:calc(var(--title)*1.25)!important}
 @media (min-height:860px){html body #library .opcard{--name:32px;--title:16.5px;--pb:9px;--pl:12px;--ic:42px;--st:15px;--tx:155px}#library .otxt::after{width:150px;height:150px}}
 @media (min-height:1250px){#library{--rows:3}}
 @media (max-height:520px){html body:has(#library:not([hidden])) #burger{width:38px;height:38px;left:calc(6px + env(safe-area-inset-left,0px));top:calc(6px + env(safe-area-inset-top,0px))}}
+@media (max-height:520px) and (orientation:landscape){
+html body:has(#view:not([hidden])){--hb:clamp(27px,7.8vh,33px)}
+html body:has(#view:not([hidden])) #burger{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));width:var(--hb);height:var(--hb);gap:calc(var(--hb)*.11)}
+html body:has(#view:not([hidden])) #burger i{width:calc(var(--hb)*.52);height:2px}
+html body #view #hanger{top:8px;width:calc(var(--hb)*1.6);height:var(--hb)}html body #view #hanger svg{width:calc(var(--hb)*.74);height:auto}
+html body #view #livebtn{top:8px;left:calc(50% + var(--hb)*.8 + 4px);width:var(--hb);height:var(--hb)}html body #view #livebtn svg{width:58%;height:auto}
+html body:has(#view:not([hidden])) #burger::after,html body #view #hanger::after{content:'';position:absolute;inset:-8px -9px -9px}html body #view #livebtn::after{content:'';position:absolute;inset:-8px -9px -9px 0}
+html body #view #hanger:has(+#livebtn:not([hidden]))::after{right:0}
+html body:has(#view:not([hidden])) nav{top:calc(14px + var(--hb) + env(safe-area-inset-top,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important}html body #view #wardrobe{top:calc(14px + var(--hb))}
+}
 /* Personalize, opened from the menu */
 #pers{position:fixed;z-index:39;left:10px;top:calc(62px + env(safe-area-inset-top,0px));width:372px;box-sizing:border-box;max-height:calc(100dvh - 72px);overflow:auto;padding:14px;background:#1d1d20;border:1px solid #666;color:#fff;font:16px/1.3 'WikiBody','Roboto Condensed','Arial Narrow',sans-serif}
 #pers{transition:opacity .28s ease,translate .28s cubic-bezier(.2,.8,.2,1),display .28s allow-discrete}#pers[hidden]{display:none;opacity:0;translate:0 -12px}@starting-style{#pers:not([hidden]){opacity:0;translate:0 -12px}}
@@ -1300,7 +1310,7 @@ html body #pers .preset{width:100%;margin-top:14px;background:none;border:1px so
 </head>
 <body>
 <button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 34 · 1 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 35 · 1 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" placeholder="Search" aria-label="Search operators by name, class or tag"><div class="lset lstars" role="group" aria-label="Rarity"></div><div class="lset lsort" role="group" aria-label="Sort by"></div></div><div id="cards"></div><div class="lrail" role="group" aria-label="Class"></div></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -2600,7 +2610,7 @@ function withPotential(text,m){
     const n=(seen.get(v)||0)+1;seen.set(v,n);
     const to=swaps.get(v+'#'+n)??swaps.get(v);if(to===undefined)return all;
     const d=+(parseFloat(to)-parseFloat(v)).toFixed(2);
-    return to+tail+(d?' {blue:('+(d>0?'+':'')+d+tail.replace('}','')+')}':'');
+    return to+tail+(d?' {blue:('+(d>0?'+':'')+d+(tail.replace('}','')||(/^[\d.]+%/.test(v)?'%':''))+')}':'');
   });
 }
 const myMods=()=>{try{return JSON.parse(localStorage.getItem('akMyModules'))||{};}catch(e){return {};}};
@@ -3232,6 +3242,12 @@ function upgradeSummon(x){
 const spanOf=v=>{const m=/^\s*([\d.,]+)\s*[~\u301c\uff5e\u2013\u2014-]\s*([\d.,]+)\s*$/.exec(String(v??''));return m&&[amount(m[1]),amount(m[2])];};
 // a summon may belong to one module, from a chosen stage up (or to Original); of several versions the highest stage reached is shown; it then stands in for a summon of the same name that has no module
 const activeMod=()=>modList()[modSel];
+// its talent: tdesc from the start, tdesc1 from Elite 1, tdesc2 from Elite 2; tpot is the potential that changes the numbers in tswap (tswap1 and tswap2 for the later texts)
+const SUMTALENT=['tdesc','tdesc1','tdesc2','tpot','tswap','tswap1','tswap2'];
+const summonTalent=x=>{
+  const n=[2,1].find(n=>n<=promo&&String(x['tdesc'+n]||'').trim())||'';
+  return withPotential(x['tdesc'+n]||'',{tpot:x.tpot,tswap:x['tswap'+n]||x.tswap});
+};
 const fitsMod=x=>{
   if(!x.mod)return true;
   if(x.mod==='orig')return !activeMod();
@@ -3242,7 +3258,9 @@ const fitsMod=x=>{
 const filled=x=>{
   const base=x.mod&&cur.summons.find(y=>!y.mod&&same(y.name,x.name));if(!base)return x;
   upgradeSummon(base);upgradeSummon(x);
-  return {...base,...Object.fromEntries(Object.entries(x).filter(([,v])=>String(v??'').trim()!==''))};
+  // a version with its own talent text brings all of it, so none of the base text shows through at a higher promotion
+  const from={...base};if(String(x.tdesc||'').trim())SUMTALENT.forEach(k=>delete from[k]);
+  return {...from,...Object.fromEntries(Object.entries(x).filter(([,v])=>String(v??'').trim()!==''))};
 };
 const shownSummons=()=>{const list=cur.summons.filter(fitsMod);const rank=x=>x.mod?num(x.modFrom,1):0;return list.filter(x=>!list.some(y=>y!==x&&same(y.name,x.name)&&rank(y)>rank(x))).map(filled);};
 const summonOpen=x=>promo>=num(x.reqE,0);
@@ -3402,7 +3420,10 @@ function summonFields(x,i){
     +'<label class="f" data-modfrom="'+i+'"'+(x.mod&&x.mod!=='orig'?'':' hidden')+'>From module stage<select data-p="'+p+'modFrom">'+[['','Stage 1 (every stage)'],['2','Stage 2'],['3','Stage 3']].map(([v,t])=>'<option value="'+v+'"'+(v===String(x.modFrom||'')?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'
     +rangeEditor('Range',p+'rangeGrid',x.rangeGrid)
     +'<div data-sumstats="'+i+'">'+summonStats(x,p)+'</div>'
-    +f('Traits','desc','desc')+f('Talent name','tname','')+f('Talent description','tdesc','desc')+summonSkillFields(x,i);
+    +f('Traits','desc','desc')+f('Talent name','tname','')+f('Talent description','tdesc','desc')
+    +'<details class="emore"'+(SUMTALENT.slice(1).some(k=>x[k])?' open':'')+'><summary>Talent changes with promotion or potential</summary><p class="note">Fill in only what changes. An empty text keeps the one before it.</p>'
+    +f('Talent description from Elite 1','tdesc1','desc')+f('Talent description from Elite 2','tdesc2','desc')
+    +'<div class="grid2">'+f('Potential that changes the numbers','tpot','tpot')+f('Numbers it changes','tswap','tswap')+f('Numbers it changes from Elite 1','tswap1','tswap')+f('Numbers it changes from Elite 2','tswap2','tswap')+'</div></details>'+summonSkillFields(x,i);
 }
 const sumPic=x=>x.icon?'<span class="sumpic">'+av(x.icon,x.name)+'</span>':'';
 // a summon's skill is at the same level as the operator skill it follows (by default the one in the same position)
@@ -3424,7 +3445,7 @@ function summonCard(x){
   const val=k=>summonStat(x,k);
   return '<section><header>'+sumPic(x)+'<div><h3>'+esc(x.name||'Summon')+'</h3><b>'+esc(x.spot||SPOTS[0])+'</b><small>*Attribute changes according to Operator’s status</small></div></header>'
     +'<div class="sumbody"><div class="sumrange">'+rangeSvg(x.rangeGrid,'#fff',22)+'<small>Range</small></div><div class="sumstats">'+STATS.map(([k,l])=>'<span title="'+l+(x[k+'_val']&&!(promo===0&&val(k)==='0')?' '+esc(x[k+'_val']):'')+'" aria-label="'+l+' '+esc(val(k))+'"><img alt="" src="'+STAT_ICONS[k]+'">'+esc(val(k))+'</span>').join('')+'</div></div>'
-    +(x.desc?'<h4>Traits</h4><p>'+rich(x.desc)+'</p>':'')+(x.tname||x.tdesc?'<h4>Talent</h4>'+(x.tname?'<b>'+esc(x.tname)+'</b>':'')+'<p>'+rich(x.tdesc||'')+'</p>':'')+summonSkills(x)+'</section>';
+    +(x.desc?'<h4>Traits</h4><p>'+rich(x.desc)+'</p>':'')+(x.tname||summonTalent(x)?'<h4>Talent</h4>'+(x.tname?'<b>'+esc(x.tname)+'</b>':'')+'<p>'+rich(summonTalent(x))+'</p>':'')+summonSkills(x)+'</section>';
 }
 const shutSummon=()=>{const o=document.querySelector('.sumover:not([data-closing])');if(o)popMove(o,false);};
 document.addEventListener('click',e=>{
