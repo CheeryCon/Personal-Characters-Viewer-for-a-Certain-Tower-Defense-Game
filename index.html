@@ -1277,15 +1277,21 @@ html body:has(#view:not([hidden])) #burger::after,html body #view #hanger::after
 html body #view #hanger:has(+#livebtn:not([hidden]))::after{right:0}
 html body:has(#view:not([hidden])) nav{top:calc(14px + var(--hb) + env(safe-area-inset-top,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important}html body #view #wardrobe{top:calc(14px + var(--hb))}
 }
+/* pictures behind the operator */
+html body #view .stage.plainback{background:#1d1d20}#opback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}#opback[hidden]{display:none}html body #opback[src^="img:"]{visibility:hidden}
+#backlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}#backlist>div{border:1px solid #8886;padding:6px}#backlist img{display:block;width:100%;height:84px;min-width:0;object-fit:cover;background:#1d1d20}#backlist input{box-sizing:border-box;width:100%;margin:6px 0}#backlist button{width:100%;margin:0}
 /* Personalize, opened from the menu */
 #pers{position:fixed;z-index:39;left:10px;top:calc(62px + env(safe-area-inset-top,0px));width:372px;box-sizing:border-box;max-height:calc(100dvh - 72px);overflow:auto;padding:14px;background:#1d1d20;border:1px solid #666;color:#fff;font:16px/1.3 'WikiBody','Roboto Condensed','Arial Narrow',sans-serif}
 #pers{transition:opacity .28s ease,translate .28s cubic-bezier(.2,.8,.2,1),display .28s allow-discrete}#pers[hidden]{display:none;opacity:0;translate:0 -12px}@starting-style{#pers:not([hidden]){opacity:0;translate:0 -12px}}
 #pers header{display:flex;align-items:center;justify-content:space-between;font-size:19px;font-weight:600}
 html body #pers button{margin:0;padding:0;height:42px;min-height:0;border:0;border-radius:0;background:#303033;color:#fff;font:inherit;font-weight:400;cursor:pointer}
 html body #pers header button{width:42px;font-size:20px}html body #pers button[aria-pressed=true]{background:#fff;color:#111}
+#pers .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:10px;padding-bottom:12px;border-bottom:1px solid #555}html body #pers .ptabs button[aria-pressed=true]{background:#ffc21a;color:#111;font-weight:600}html body #pers button:disabled{opacity:.4;cursor:default}
+#pers header small{margin-left:6px;color:#b9bbc0;font-size:14px;font-weight:400}#pers .popt>div.pbacks{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);max-height:236px;overflow:auto}html body #pers .pbacks button{position:relative;height:62px;overflow:hidden;padding:0 4px;font-size:14px}html body #pers .pbacks button img{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover}html body #pers .pbacks button span{position:absolute;inset:auto 0 0;padding:1px 4px;background:#000a;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html body #pers .pbacks button[aria-pressed=true]{outline:3px solid #ffc21a;outline-offset:-3px}html body #pers .pbacks button[aria-pressed=true]:has(img)::after{content:'';position:absolute;inset:0;border:3px solid #ffc21a}
+#pers .pnote{margin:10px 0 0;color:#b9bbc0;font-size:14px;line-height:1.35}#pers .pnote:empty{display:none}
 #pers .popt{margin-top:12px}#pers .popt>span{display:block;margin-bottom:6px;color:#b9bbc0}#pers .popt>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
 /* phones: two columns, so every choice fits */
-@media (max-height:520px){#pers{width:min(600px,calc(100vw - 20px));display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:10px 14px}html body #pers button{height:36px}#pers .popt>span{margin-bottom:3px}#pers header{grid-column:1/-1}#pers .popt{margin-top:0}html body #pers .preset{grid-column:1/-1;margin-top:2px}}
+@media (max-height:520px){#pers .ptabs{grid-column:1/-1;margin:0;padding-bottom:8px}#pers .pnote{grid-column:1/-1;margin:0;font-size:12.5px}#pers[data-page=view]{grid-template-columns:1fr!important;width:270px!important;top:calc(50px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 58px)}#pers{width:min(600px,calc(100vw - 20px));display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:10px 14px}html body #pers button{height:36px}#pers .popt>span{margin-bottom:3px}#pers header{grid-column:1/-1}#pers .popt{margin-top:0}html body #pers .preset{grid-column:1/-1;margin-top:2px}}
 /* a turned box only follows the finger when both directions may scroll */
 .phone #library #cards{overflow:auto}
 .phone .stage .art,html.phone body .trust,html.phone body .trust input[type=range]{touch-action:none}
@@ -1310,7 +1316,7 @@ html body #pers .preset{width:100%;margin-top:14px;background:none;border:1px so
 </head>
 <body>
 <button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 37 · 1 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 40 · 1 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" placeholder="Search" aria-label="Search operators by name, class or tag"><div class="lset lstars" role="group" aria-label="Rarity"></div><div class="lset lsort" role="group" aria-label="Sort by"></div></div><div id="cards"></div><div class="lrail" role="group" aria-label="Class"></div></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -1341,10 +1347,6 @@ html body #pers .preset{width:100%;margin-top:14px;background:none;border:1px so
 <button type="button" id="export">Export data</button>
 <p id="exported" role="status"></p>
 <label class="f">Restore from an export file<input type="file" id="import" accept=".json,application/json"></label>
-<h2>Pictures for GitHub</h2>
-<p>Makes small, fast copies of every picture for the public page. Your originals here are not changed.</p>
-<button type="button" id="ghmake">Make GitHub pictures</button>
-<p id="ghmsg" role="status"></p>
 <h2>Delete data</h2>
 <p>Export a backup first. Deleting can’t be undone.</p>
 <label class="f">What to delete<select id="delwhat"></select></label>
@@ -1361,7 +1363,7 @@ const LISTS={skills:['Skills',{name:'Name',rec:'SP recovery',act:'Activation',in
  summons:['Summons',{name:'Name',desc:'Description'}],skins:['Skins',{name:'Skin name',art:'Skin art'}]};
 const noCur=()=>({id:0,name:'',rarity:'',tags:'',art1:'',art2:'',art3:'',icon:'',skills:[],talents:[],modules:[],base:[],summons:[],skins:[]});
 const real=list=>list.filter(o=>!/^Sample (Operator|Supporter|Defender)$/.test(o.name)).map(o=>{o.skills.forEach(split);return o;});
-let ops=[],cur=noCur(),draft,elite=1,db,canSave=false;
+let backs=[],ops=[],cur=noCur(),draft,elite=1,db,canSave=false;
 const tagsOf=x=>String(x.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
 const av=(src,name)=>src?'<img class="av" alt="" src="'+esc(src)+'">':'<span class="av" aria-hidden="true">'+esc(String(name||'?')[0])+'</span>';
 // "_self" marks a buff for the operator only; it is never shown in the tag's name
@@ -1499,7 +1501,7 @@ function underline(t,changed){
 }
 let gridAt=0;
 function tab(t){
-  const left=!$('library').hidden&&t!=='library';if(left){gridAt=$('cards').scrollLeft;persShut();}
+  const left=!$('library').hidden&&t!=='library';if($(t).hidden)persShut();if(left)gridAt=$('cards').scrollLeft;
   ['library','view','edit','tag','settings'].forEach(i=>$(i).hidden=i!==t);
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));
   if(t==='library'||left)scrollTo(0,0);
@@ -1922,14 +1924,19 @@ function opCard(o){
     +'<span class="ost" aria-label="'+r+' stars">'+('★'.repeat(r)||'&nbsp;')+'</span><span class="otxt"><b>'+esc(m?m[1]:o.name||'Unnamed')+'</b>'+(m?'<small>'+esc(m[2])+'</small>':factionOf(o)?'<small class="ofac">'+esc(factionOf(o))+'</small>':'')+'</span></button>';
 }
 let picShape=1.88;const readyArt=new Image();const cardsMade=new Map();
+// the operators as the library shows them; all=true leaves the filters and the search out
+function libList(all){
+  const q=all?'':$('search').value.trim().toLowerCase();
+  return ops.map((o,n)=>({o,n})).filter(({o})=>all||(!libCls||classOf(o)===libCls)&&(!libStar||rareOf(o)===libStar)&&[o.name,o.cls,o.sub,o.tags].join(' ').toLowerCase().includes(q))
+    .sort((a,b)=>libLook.sort==='Newest'?b.n-a.n:(libLook.sort==='Rarity'?rareOf(b.o)-rareOf(a.o):0)||byName(a.o,b.o)).map(x=>x.o);
+}
 function library(){
   const q=$('search').value.trim().toLowerCase(),lib=$('library'),grid=$('cards'),at=grid.scrollLeft;
   if(libCls&&!ops.some(o=>classOf(o)===libCls))libCls='';
   if(libStar&&!ops.some(o=>rareOf(o)===libStar))libStar=0;
   for(const k in LOOKS)lib.dataset[k]=libLook[k];
   lib.style.setProperty('--ci',libCls&&CLASS_ICONS[libCls]?'url('+CLASS_ICONS[libCls]+')':'none');
-  const list=ops.map((o,n)=>({o,n})).filter(({o})=>(!libCls||classOf(o)===libCls)&&(!libStar||rareOf(o)===libStar)&&[o.name,o.cls,o.sub,o.tags].join(' ').toLowerCase().includes(q))
-    .sort((a,b)=>libLook.sort==='Newest'?b.n-a.n:(libLook.sort==='Rarity'?rareOf(b.o)-rareOf(a.o):0)||byName(a.o,b.o)).map(x=>x.o);
+  const list=libList();
   const title=c=>c[0].toUpperCase()+c.slice(1),press=on=>' aria-pressed="'+on+'"';
   $('search').placeholder=ops.length?'Search '+ops.length+' operator'+(ops.length>1?'s':''):'Search';
   lib.querySelector('.lrail').innerHTML='<button type="button" data-libcls=""'+press(!libCls)+'>All</button>'+LIB_CLASSES.map(c=>'<button type="button" data-libcls="'+c+'" title="'+title(c)+'" aria-label="'+title(c)+'"'+press(libCls===c)+(ops.some(o=>classOf(o)===c)?'':' disabled')+'><img alt="" src="'+CLASS_ICONS[c]+'"></button>').join('');
@@ -2139,18 +2146,47 @@ document.fonts?.ready.then(fitCards);addEventListener('resize',fitCards);
   addEventListener('click',e=>{if(dragged){dragged=false;if(grid.contains(e.target)){e.stopPropagation();e.preventDefault();}}},true);
 }
 // ---- Personalize ----
+// Personalize has a part for each page. LOOKS entries named here belong to the operator page; the Live2D rows are there only when this copy has the player (window.liveArt)
+const ON_VIEW=[];let persPage='library';
+const viewReady=()=>ops.length>0&&!!cur.id;
 function persDraw(){
-  $('pers').innerHTML='<header>Personalize<button type="button" data-persshut aria-label="Close">✕</button></header>'+Object.entries(LOOKS).map(([k,[t,list]])=>'<div class="popt"><span>'+t+'</span><div role="group" aria-label="'+t+'">'+list.map(v=>'<button type="button" data-look="'+k+'" data-v="'+v+'" aria-pressed="'+(libLook[k]===v)+'">'+v+'</button>').join('')+'</div></div>').join('')+'<button type="button" class="preset" data-persreset>Reset</button>';
+  const row=(t,name,list,now)=>'<div class="popt"><span>'+t+'</span><div role="group" aria-label="'+t+'">'+list.map(([v,l])=>'<button type="button" data-'+name+' data-v="'+v+'" aria-pressed="'+(now===v)+'">'+l+'</button>').join('')+'</div></div>';
+  const mine=Object.entries(LOOKS).filter(([k])=>ON_VIEW.includes(k)===(persPage==='view')),live=persPage==='view'&&window.liveArt;
+  $('pers').dataset.page=persPage;
+  $('pers').innerHTML='<header><span>Personalize <small>'+(persPage==='view'?'Operator page':'Library')+'</small></span><button type="button" data-persshut aria-label="Close">✕</button></header>'
+    +mine.map(([k,[t,list]])=>row(k==='open'?'Opening effect':t,'look="'+k+'"',list.map(v=>[v,v]),libLook[k])).join('')
+    +(persPage==='view'?'<div class="popt"><span>Background</span><div class="pbacks" role="group" aria-label="Background">'+[{id:'',name:'Default'},{id:'blank',name:'Blank'},...backs].map(b=>'<button type="button" data-back="'+esc(b.id)+'" title="'+esc(b.name)+'" aria-pressed="'+(backNow()===b.id)+'">'+(b.img?'<img alt="" src="'+esc(b.img)+'"><span>'+esc(b.name)+'</span>':esc(b.name))+'</button>').join('')+'</div></div>':'')
+    +(live?row('Live2D art','live',[['1','On'],['0','Off']],live.want)+row('Live2D animation','liveanim',[['Idle','Idle'],['Interact','Touch'],['Special','Special']],live.mode)+'<p class="pnote" role="status">'+live.note()+'</p>':'')
+    +'<button type="button" class="preset" data-persreset>Reset '+(persPage==='view'?'operator page':'library')+'</button>';
 }
 const persShut=()=>{$('pers').hidden=true;};
-document.querySelector('[data-pers]').onclick=()=>{tab('library');persDraw();$('pers').hidden=false;};
+// 5. it goes away as soon as anything else is used
+['pointerdown','wheel'].forEach(n=>addEventListener(n,e=>{if(!$('pers').hidden&&!e.target.closest?.('#pers'))persShut();},{capture:true,passive:true}));
+// pictures behind the operator: {id, name, img}, added in Settings and synced with the operators; the choice is kept on each device
+const backNow=()=>{const v=getLS('akBack');return v==='blank'||backs.some(b=>b.id===v)?v:'';};
+function showBack(){
+  const st=document.querySelector('#view .stage'),v=backNow(),b=backs.find(x=>x.id===v);let i=$('opback');
+  if(!i){i=document.createElement('img');i.id='opback';i.alt='';i.draggable=false;st.prepend(i);}
+  st.classList.toggle('plainback',!!v);i.hidden=!b;
+  if(b){if(i.getAttribute('src')!==b.img)i.src=b.img;}else i.removeAttribute('src');
+}
+const persOpen=p=>{persPage=p==='view'&&viewReady()?'view':'library';if($(persPage).hidden)tab(persPage);persDraw();$('pers').hidden=false;};
+document.querySelector('[data-pers]').onclick=()=>persOpen($('view').hidden?'library':'view');
 $('pers').onclick=e=>{
-  const d=e.target.closest('button')?.dataset;if(!d)return;
+  const b=e.target.closest('button'),d=b?.dataset;if(!d)return;
+  const again=q=>{persDraw();$('pers').querySelector(q)?.focus({preventScroll:true});};
   if(d.persshut!==undefined)return persShut();
-  if(d.persreset!==undefined)libLook={...LOOK0,sort:libLook.sort};else if(d.look)libLook[d.look]=d.v;else return;
-  if(d.look==='open')seekSpots();
+  if(d.back!==undefined){setLS('akBack',d.back);showBack();return again('[data-back="'+d.back+'"]');}
+  if(d.live!==undefined){window.liveArt.want=d.v;return again('[data-live][data-v="'+d.v+'"]');}
+  if(d.liveanim!==undefined){window.liveArt.mode=d.v;return again('[data-liveanim][data-v="'+d.v+'"]');}
+  if(d.persreset!==undefined){
+    for(const k in LOOKS)if(ON_VIEW.includes(k)===(persPage==='view'))libLook[k]=LOOK0[k];
+    if(persPage==='view'){setLS('akBack','');showBack();}
+    if(persPage==='view'&&window.liveArt){window.liveArt.mode='Idle';window.liveArt.want='1';}
+  }else if(d.look)libLook[d.look]=d.v;else return;
+  if(libLook.open==='Merge')seekSpots();
   keepLook();glideNames(()=>{for(const k in LOOKS)$('library').dataset[k]=libLook[k];fitCards();});
-  const key=d.look&&'[data-look="'+d.look+'"][data-v="'+d.v+'"]';persDraw();if(key)$('pers').querySelector(key).focus({preventScroll:true});
+  again(d.look?'[data-look="'+d.look+'"][data-v="'+d.v+'"]':'[data-persreset]');
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')persShut();});
 let shownTalents='';
@@ -3923,7 +3959,7 @@ let hasSaved=false,queue=Promise.resolve();
 function persist(){
   return new Promise(done=>{
     if(!canSave)return done(false);
-    try{const x=db.transaction('s','readwrite');const pics={};x.objectStore('s').put(walk(ops,v=>{if(!isImage(v))return v;const k=keyOf(v);pics[k]=v;return 'img:'+k;}),'ops');x.objectStore('s').put(pics,'pics');x.objectStore('s').put(savedAt,'at');x.oncomplete=()=>{hasSaved=true;done(true);};x.onabort=x.onerror=()=>done(false);}catch(e){done(false);}
+    try{const x=db.transaction('s','readwrite');const pics={},[L,K]=walk([ops,backs],v=>{if(!isImage(v))return v;const k=keyOf(v);pics[k]=v;return 'img:'+k;});x.objectStore('s').put(L,'ops');x.objectStore('s').put(K,'backs');x.objectStore('s').put(pics,'pics');x.objectStore('s').put(savedAt,'at');x.oncomplete=()=>{hasSaved=true;done(true);};x.onabort=x.onerror=()=>done(false);}catch(e){done(false);}
   });
 }
 // ---- online saving, with a progress bar ----
@@ -3997,8 +4033,8 @@ async function download(meta){
   const data=JSON.parse(text);
   // pictures this browser already has are put straight back; the rest are fetched when they are first shown
   const have=new Map();
-  walk(ops,v=>{if(isImage(v))have.set(keyOf(v),v);return v;});
-  data.ops=walk(data.ops,v=>isKey(v)?have.get(v.slice(4))??v:v);
+  walk([ops,backs],v=>{if(isImage(v))have.set(keyOf(v),v);return v;});
+  [data.ops,data.backs]=walk([data.ops,data.backs||[]],v=>isKey(v)?have.get(v.slice(4))??v:v);
   return data;
 }
 // ---- pictures arrive when they are needed: any img still showing img:<key> asks for it ----
@@ -4019,7 +4055,7 @@ const unfetched=v=>{const s=new Set();walk(v,x=>{if(isKey(x))s.add(x);return x;}
 // puts arrived pictures into the data and onto the screen
 function picturesIn(got){
   const fill=v=>isKey(v)&&got[v.slice(4)]||v;
-  ops=walk(ops,fill);
+  ops=walk(ops,fill);backs=walk(backs,fill);
   cur=ops.find(o=>o.id===cur.id)||walk(cur,fill);
   if(draft)draft=walk(draft,fill);
   document.querySelectorAll('img[src^="img:"]').forEach(i=>{const v=got[i.getAttribute('src').slice(4)];if(v)i.src=v;});
@@ -4193,7 +4229,7 @@ $('import').onchange=async e=>{
     if(!list.length)throw 0;
     if(text)({list,gone}=await withPics(list));
     const ids=new Set(list.map(o=>o.id)),n=ops.filter(o=>ids.has(o.id)).length;
-    ask('Restore '+list.length+' operator(s)? '+n+' already here will be replaced.'+(text?' This file is text only: pictures already here are kept.'+(gone?' '+gone+' picture(s) are not in this browser and will be empty.':''):'')+online(),'Restore',()=>saveList([...ops.filter(o=>!ids.has(o.id)),...list],'Restored '+list.length+' operator(s).'));
+    ask('Restore '+list.length+' operator(s)? '+n+' already here will be replaced.'+(text?' This file is text only: pictures already here are kept.'+(gone?' '+gone+' picture(s) are not in this browser and will be empty.':''):'')+online(),'Restore',()=>{backs=[...backs,...(text?[]:data.backs||[]).filter(b=>b?.id&&b.img&&!backs.some(x=>x.id===b.id))];saveList([...ops.filter(o=>!ids.has(o.id)),...list],'Restored '+list.length+' operator(s).');});
   }catch(err){$('datamsg').textContent='That file isn’t an export from this wiki.';}
 };
 $('xlist').onchange=e=>{const c=e.target;if(c.checked)xskip.delete(c.value);else xskip.add(c.value);$('exported').textContent='';xcount();};
@@ -4205,72 +4241,18 @@ $('export').onclick=async()=>{
   let chosen=ops.filter(o=>!xskip.has(String(o.id)));
   if(!chosen.length){$('exported').textContent='Tick at least one operator first.';return;}
   const text=$('xtext').checked;
-  if(!text)try{await fetchAll(chosen);}catch(e){$('exported').textContent='Backup not made: '+e.message;return;}
+  const every=chosen.length===ops.length;
+  if(!text)try{await fetchAll(every?[chosen,backs]:chosen);}catch(e){$('exported').textContent='Backup not made: '+e.message;return;}
   chosen=ops.filter(o=>!xskip.has(String(o.id)));
   const d=new Date(),p=n=>String(n).padStart(2,'0');
   const slug=chosen.length===1?String(chosen[0].name||'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,''):'';
   const name='arknights-wiki-data_'+(slug?slug+'_':'')+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+(text?'_text-only':'')+'.json';
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(text?{updatedAt:Date.now(),textOnly:true,ops:walk(chosen,v=>isImage(v)?picCode(v):v)}:{updatedAt:Date.now(),ops:chosen},null,2)],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(text?{updatedAt:Date.now(),textOnly:true,ops:walk(chosen,v=>isImage(v)?picCode(v):v)}:{updatedAt:Date.now(),ops:chosen,...(every&&backs.length?{backs}:{})},null,2)],{type:'application/json'}));
   a.download=name;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   $('exported').textContent='Exported '+chosen.length+' operator'+(chosen.length===1?'':'s')+' to '+name+(text?'. It has no pictures, so it does not replace a full backup.':'');
 };
-// ---- pictures for the public page: one zip holding a "pics" folder ----
-// pics/index.json   which file holds which picture
-// pics/text.json    the operators without pictures, so a first visit can start at once
-// pics/library.json every small picture; pics/<operator id>.json that operator's big art
-const crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0;});
-const crc32=b=>{let c=~0;for(const x of b)c=crcTable[(c^x)&255]^(c>>>8);return ~c>>>0;};
-function zipOf(files){
-  const enc=new TextEncoder(),parts=[],dir=[];let at=0;
-  for(const [name,text] of files){
-    const n=enc.encode(name),b=enc.encode(text),head=(sig,more)=>{const v=new DataView(new ArrayBuffer(more?46:30));let p=0;const w2=x=>{v.setUint16(p,x,true);p+=2;},w4=x=>{v.setUint32(p,x,true);p+=4;};
-      w4(sig);if(more)w2(20);w2(20);w2(0x800);w2(0);w2(0);w2(0x5C21);w4(crc);w4(b.length);w4(b.length);w2(n.length);w2(0);if(more){w2(0);w2(0);w2(0);w4(0);w4(at);}return new Uint8Array(v.buffer);};
-    const crc=crc32(b);dir.push(head(0x02014b50,true),n);parts.push(head(0x04034b50,false),n,b);at+=30+n.length+b.length;
-  }
-  const size=dir.reduce((s,x)=>s+x.length,0),end=new DataView(new ArrayBuffer(22));
-  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,size,true);end.setUint32(16,at,true);
-  return new Blob([...parts,...dir,end.buffer],{type:'application/zip'});
-}
-async function smaller(src,quality){
-  if(!/^data:image\/(png|jpe?g|webp|bmp)/i.test(src))return src;
-  const img=new Image();img.src=src;
-  try{await img.decode();}catch(e){return src;}
-  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);
-  const blob=await new Promise(r=>c.toBlob(r,'image/webp',quality));c.width=c.height=0;
-  if(blob?.type!=='image/webp')return src;
-  const out=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob);});
-  return out.length<src.length?out:src;
-}
-async function makeGitPics(){
-  const say=x=>$('ghmsg').textContent=x;
-  if(!ops.length)return say('No operators yet.');
-  if(unfetched(ops).length){
-    say('Fetching pictures that are only online…');
-    try{await fetchAll(ops);}catch(e){return say('Stopped: '+e.message+'. Nothing was made.');}
-  }
-  const list=ops,synced=+getLS('akSynced')||0,upToDate=!!synced&&+getLS('akLocal')<=synced;
-  const big=new Map(),small=new Map();
-  const isArt=v=>typeof v==='string'&&isImage(v)&&v.startsWith('data:image/');
-  list.forEach(o=>{[o.art1,o.art2,o.art3,...(o.skins||[]).map(k=>k.art)].forEach(v=>{if(isArt(v)&&!big.has(v))big.set(v,String(o.id));});});
-  walk(list,v=>{if(isArt(v)&&!big.has(v))small.set(v,1);return v;});
-  const total=big.size+small.size,lib={},art={},index={version:1,updatedAt:upToDate?synced:0,art:{}};let n=0,was=0,now=0;
-  for(const [v,id] of [...big,...[...small.keys()].map(v=>[v,null])]){
-    const w=await smaller(v,id?.88:.92),k=keyOf(v);was+=v.length;now+=w.length;
-    if(id)(art[id]??={})[k]=w;else lib[k]=w;
-    if(!(++n%4)){say('Making pictures: '+n+' of '+total);await new Promise(r=>setTimeout(r));}
-  }
-  const mark=s=>keyOf(s).split('-')[0],files=[];
-  const add=(name,o)=>{const s=JSON.stringify(o);files.push(['pics/'+name+'.json',s]);return mark(s);};
-  index.text=add('text',{updatedAt:index.updatedAt,ops:walk(list,v=>isImage(v)?'img:'+keyOf(v):v)});
-  index.library=add('library',lib);
-  Object.entries(art).forEach(([id,o])=>{const v=add(id,o);Object.keys(o).forEach(k=>{index.art[k]=[id,v];});});
-  add('index',index);
-  const a=document.createElement('a');a.href=URL.createObjectURL(zipOf(files));a.download='github-pictures.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  say('Done: '+total+' pictures in '+files.length+' files, '+mb(was)+' made into '+mb(now)+'. Unzip github-pictures.zip and upload the pics folder to GitHub, next to index.html.'+(files.length>100?' GitHub takes 100 files at a time, so upload them in parts and index.json last.':'')+(upToDate?'':' This browser has changes that are not synced yet: press Save and sync too.'));
-}
-$('ghmake').onclick=async()=>{const b=$('ghmake');b.disabled=true;try{await makeGitPics();}catch(e){$('ghmsg').textContent='Could not finish: '+e.message;}finally{b.disabled=false;}};
 $('url').value=getLS('akUrl');$('token').value=getLS('akToken');
 $('connect').onclick=()=>{
   const url=$('url').value.trim();
@@ -4350,6 +4332,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false);});
 // Escape folds the module section
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modOpen())showMod(false);});
 function start(){
+  showBack();
   document.querySelector('[data-tab=view]').hidden=!ops.length;
   library();if(ops.length)view();tab('library');
 }
@@ -4363,13 +4346,13 @@ let savedAt='';
   const read=k=>new Promise((ok,no)=>{const r=db.transaction('s').objectStore('s').get(k);r.onsuccess=()=>ok(r.result);r.onerror=no;});
   try{
     db=await open();
-    const [list,at,pics={}]=await Promise.all([read('ops'),read('at'),read('pics')]);
-    if(list?.length&&String(at||'').startsWith(SCRIPT_URL+'|')){Object.entries(pics).forEach(([k,v])=>keys.set(v,k));ops=walk(list,v=>isKey(v)?pics[v.slice(4)]||v:v);savedAt=at;cur=ops[0];start();}
+    const [list,at,pics={},bk=[]]=await Promise.all([read('ops'),read('at'),read('pics'),read('backs')]);
+    if(list?.length&&String(at||'').startsWith(SCRIPT_URL+'|')){Object.entries(pics).forEach(([k,v])=>keys.set(v,k));[ops,backs]=walk([list,bk],v=>isKey(v)?pics[v.slice(4)]||v:v);savedAt=at;showBack();cur=ops[0];start();}
     canSave=true;
   }catch(e){}
   stopper=new AbortController();began=Date.now();if(!ops.length){window.LOADING=true;library();say('Loading…');}
   // first visit: start from the copy on GitHub, then ask Google whether there is anything newer
-  if(!ops.length)try{const i=await gitIndex,d=i&&await gitFile('text',i.text);if(d?.ops?.length){ops=real(d.ops);savedAt=SCRIPT_URL+'|'+(d.updatedAt||0);cur=ops[0];window.LOADING=false;start();say('');persist();}}catch(e){}
+  if(!ops.length)try{const i=await gitIndex,d=i&&await gitFile('text',i.text);if(d?.ops?.length){ops=real(d.ops);backs=d.backs||[];showBack();savedAt=SCRIPT_URL+'|'+(d.updatedAt||0);cur=ops[0];window.LOADING=false;start();say('');persist();}}catch(e){}
   try{
     const head=(await call({action:'get',info:true})).meta;
     window.LOADING=false;if(!head)library();
@@ -4378,7 +4361,7 @@ let savedAt='';
     if(ops.length&&at===savedAt)return say('');
     if(ops.length)say('Updating…');
     const full=await download(head),had=ops.length>0,watching=!$('view').hidden;
-    ops=real(full.ops);savedAt=at;
+    ops=real(full.ops);backs=full.backs||[];showBack();savedAt=at;
     const again=ops.find(o=>o.id===cur.id);cur=again||ops[0]||noCur();draft=null;
     if(!had)start();
     else{document.querySelector('[data-tab=view]').hidden=!ops.length;library();if(watching){if(again)view();else{shown=null;if(ops.length)view();tab('library');}}}
@@ -4387,7 +4370,7 @@ let savedAt='';
 })();
 // switch art: A/D, left/right keys or drag
 const canFlip=()=>!$('view').hidden&&ops.length>1;
-const neighbor=dir=>{const list=[...ops].sort(byName);return list[(list.findIndex(o=>o.id===cur.id)+dir+list.length)%list.length];};
+const neighbor=dir=>{let list=libList();if(list.length<2||!list.some(o=>o.id===cur.id))list=libList(true);return list[(list.findIndex(o=>o.id===cur.id)+dir+list.length)%list.length];};
 function artOf(op){
   const c=cur,e=elite,seen=states()[op.id],last=seen?.elite===2&&seen.promo<2?1:seen?.elite===3&&seen.promo<1?1:seen?.elite;cur=op;elite=skinOf(op,last)?last:last===1?1:last===3&&op.art3?3:hasE2(op)?2:1;
   const html=skinOf(op,elite)||op['art'+elite]?artImg(elite):'Elite '+elite+' art not added yet';
