@@ -7,8 +7,8 @@
 <script>window.SCRIPT_URL='https://script.google.com/macros/s/AKfycbyJA60pluBE5z-5t7Coj5ZL9rKwqC6PK555Uc5Cb-DIk97AoqxSakuXOfwY9ySt9Lab/exec';</script>
 <title>Arknights operator wiki</title>
 <script>
-/* Phones always show the wiki sideways. It runs inside a frame that is turned while the phone is held upright, so the wiki itself only ever sees a wide screen. */
-if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<500){
+/* Phones and tablets always show the wiki sideways. It runs inside a frame that is turned while the device is held upright, so the wiki itself only ever sees a wide screen. */
+if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=1200){
   document.write('<style>html,body{margin:0;height:100%;overflow:hidden;background:#1d1d20}#box{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}#box iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}#rest{display:none}</style></head><body><div id="box"><iframe title="Arknights operator wiki" allow="fullscreen; clipboard-read; clipboard-write"></iframe></div><plaintext id="rest">');
   addEventListener('DOMContentLoaded',()=>{
     const box=document.getElementById('box'),frame=box.firstChild,rest=document.getElementById('rest'),html=rest.textContent,page=frame.contentDocument;rest.remove();
@@ -1267,8 +1267,6 @@ html body #library .opcard small{line-height:calc(var(--title)*1.25)!important}
 @media (min-height:860px){html body #library .opcard{--name:32px;--title:16.5px;--pb:9px;--pl:12px;--ic:42px;--st:15px;--tx:155px}#library .otxt::after{width:150px;height:150px}}
 @media (min-height:1250px){#library{--rows:3}}
 @media (max-height:520px){html body:has(#library:not([hidden])) #burger{width:38px;height:38px;left:calc(6px + env(safe-area-inset-left,0px));top:calc(6px + env(safe-area-inset-top,0px))}}
-/* a tablet held upright: the two columns share the width */
-@media (orientation:portrait) and (pointer:coarse) and (min-width:500px) and (max-width:1300px){html body #view .stage>.hl,html body #view .stage>.hr{font-size:clamp(10px,1.95cqw,20px)}html body #view .stage>.hl{width:45%}html body #view .stage>.hl.has-sum{width:calc(45% + 5.6em)}html body #view .stage>.hr{width:47%}}
 /* Personalize, opened from the menu */
 #pers{position:fixed;z-index:39;left:10px;top:calc(62px + env(safe-area-inset-top,0px));width:372px;box-sizing:border-box;max-height:calc(100dvh - 72px);overflow:auto;padding:14px;background:#1d1d20;border:1px solid #666;color:#fff;font:16px/1.3 'WikiBody','Roboto Condensed','Arial Narrow',sans-serif}
 #pers{transition:opacity .28s ease,translate .28s cubic-bezier(.2,.8,.2,1),display .28s allow-discrete}#pers[hidden]{display:none;opacity:0;translate:0 -12px}@starting-style{#pers:not([hidden]){opacity:0;translate:0 -12px}}
@@ -1302,7 +1300,7 @@ html body #pers .preset{width:100%;margin-top:14px;background:none;border:1px so
 </head>
 <body>
 <button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 33 · 1 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 34 · 1 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" placeholder="Search" aria-label="Search operators by name, class or tag"><div class="lset lstars" role="group" aria-label="Rarity"></div><div class="lset lsort" role="group" aria-label="Sort by"></div></div><div id="cards"></div><div class="lrail" role="group" aria-label="Class"></div></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -1846,8 +1844,11 @@ const FACTIONS=new Map(Object.entries({"Abyssal Hunters":"Andreana|Gladiia|Skadi
 const plainName=n=>String(n||'').replace(/[\u2018\u2019]/g,"'").replace(/\s*\(.*\)\s*$/,'').trim().toLowerCase();
 const factionOf=o=>String(o.facName||'').trim()||FACTIONS.get(plainName(o.name))||'';
 const LOOKS={logo:['Faction logo',['Corner','Behind','Off']],color:['Card colour',['Operator','Rarity','Grey']],names:['Name style',['Bottom','Top','Big','Faction']],stars:['Stars',['Above name','By icon']],bg:['Background',['Panels','Dots','Plain']],open:['Transition',['Fade','Merge']]},SORTS=['Rarity','Name','Newest'];
-const LOOK0={logo:'Corner',color:'Grey',names:'Top',stars:'Above name',bg:'Dots',open:'Fade',sort:'Rarity'};
-let libLook=(()=>{let got={};try{got=JSON.parse(localStorage.getItem('akLibrary'))||{};}catch(e){}if(got.names==='Stars up'){got.names='Bottom';got.stars='By icon';}return Object.fromEntries(Object.entries(LOOK0).map(([k,v])=>[k,(k==='sort'?SORTS:LOOKS[k][1]).includes(got[k])?got[k]:v]));})();
+const LOOK0={logo:'Corner',color:'Grey',names:'Faction',stars:'Above name',bg:'Dots',open:'Fade',sort:'Rarity'};
+let libLook=(()=>{let got={};try{got=JSON.parse(localStorage.getItem('akLibrary'))||{};}catch(e){}
+  // Version 34 made Faction the default. Top was saved along with any other choice before that, so it is moved over once; picking Top again after this is kept
+  try{if(!localStorage.getItem('akNames34')){localStorage.setItem('akNames34','1');if(got.names==='Top'){got.names='Faction';localStorage.setItem('akLibrary',JSON.stringify(got));}}}catch(e){}
+  if(got.names==='Stars up'){got.names='Bottom';got.stars='By icon';}return Object.fromEntries(Object.entries(LOOK0).map(([k,v])=>[k,(k==='sort'?SORTS:LOOKS[k][1]).includes(got[k])?got[k]:v]));})();
 let libCls='',libStar=0;
 const keepLook=()=>{try{localStorage.setItem('akLibrary',JSON.stringify(libLook));}catch(e){}};
 // each card's colour: the most common strong colour in its picture, worked out once and remembered
