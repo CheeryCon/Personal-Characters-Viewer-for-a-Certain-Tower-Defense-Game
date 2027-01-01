@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- PASTE YOUR NEW WEB APP URL BETWEEN THE QUOTES BELOW. No secret goes in this file. -->
+<!-- YOUR WEB APP URL IS BETWEEN THE QUOTES BELOW. No secret goes in this file. -->
 <script>window.SCRIPT_URL='https://script.google.com/macros/s/AKfycbyJA60pluBE5z-5t7Coj5ZL9rKwqC6PK555Uc5Cb-DIk97AoqxSakuXOfwY9ySt9Lab/exec';</script>
 <title>Arknights operator wiki</title>
 <script>
 /* Phones always show the wiki sideways. It runs inside a frame that is turned while the phone is held upright, so the wiki itself only ever sees a wide screen. */
-if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600){
+if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<500){
   document.write('<style>html,body{margin:0;height:100%;overflow:hidden;background:#1d1d20}#box{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}#box iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}#rest{display:none}</style></head><body><div id="box"><iframe title="Arknights operator wiki" allow="fullscreen; clipboard-read; clipboard-write"></iframe></div><plaintext id="rest">');
   addEventListener('DOMContentLoaded',()=>{
     const box=document.getElementById('box'),frame=box.firstChild,rest=document.getElementById('rest'),html=rest.textContent,page=frame.contentDocument;rest.remove();
@@ -1176,9 +1176,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* sideways: the page is exactly one screen tall; the left column fits it and the right one scrolls */
 @media (max-height:520px) and (orientation:landscape){
 html body #view .stage{min-height:0}
-html body #view .stage>.hl{top:62px;width:30%;font-size:clamp(7px,min(2.5vh,1.2cqw),12px)}
-html body #view .stage>.hl.has-sum{width:calc(30% + 5.6em)}
-html body #view .stage>.hr{top:8px;width:36%;font-size:clamp(9px,1.3cqw,13px)}
+html body #view .stage>.hl{top:62px;width:min(30%,24em);font-size:clamp(7.5px,2.35vh,12px)}
+html body #view .stage>.hl.has-sum{width:calc(min(30%,24em) + 5.6em)}
+html body #view .stage>.hr{top:8px;width:min(36%,24em);font-size:clamp(8.5px,2.35vh,13px)}
 }
 #settings .xtext{display:flex;align-items:center;gap:8px;margin:10px 0;cursor:pointer}#settings .xtext input{width:18px;height:18px;margin:0;flex:none}
 #ver{display:block;padding:10px 14px;color:#aaa;font-size:.8rem}
@@ -1224,6 +1224,9 @@ html body #library[data-color=Rarity] .opcard{--c1:color-mix(in srgb,var(--r) 62
 #library .opcard .opic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transition:scale .35s cubic-bezier(.2,.8,.2,1);transform-origin:50% 25%}
 #library .opcard .opic.face{height:auto;aspect-ratio:1;-webkit-mask-image:linear-gradient(#000 62%,#0000 98%);mask-image:linear-gradient(#000 62%,#0000 98%)}
 #library .opcard .av{position:absolute;inset:0 0 35%;width:auto;height:auto;display:grid;place-items:center;background:none;color:#fff;font-size:3rem}
+#library .opcard .owait{position:absolute;inset:0;overflow:hidden}#library .opcard .owait::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#ffffff24 0 19%,#0000 19.6%),radial-gradient(ellipse 46% 34% at 50% 74%,#ffffff24 0 99%,#0000)}
+#library .opcard .owait::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#0000 32%,#ffffff2e 50%,#0000 68%);translate:-100%;animation:owait 1.5s ease-in-out infinite}@keyframes owait{to{translate:100%}}
+#library .opcard.came .opic{animation:ocame .35s ease both}@keyframes ocame{from{opacity:0}}@media (prefers-reduced-motion:reduce){#library .opcard .owait::after,#library .opcard.came .opic{animation:none}}
 #library .opcard .ocls{position:absolute;z-index:2;left:0;top:0;width:var(--ic);height:var(--ic);padding:calc(var(--ic)*.14);background:#1d1d20e6}
 #library .opcard .otxt{position:absolute;z-index:1;inset:auto 0 0;height:var(--tx);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pl) var(--pb);background:linear-gradient(#0000,#0b0b0dd9 52%,#0b0b0df2);white-space:nowrap}
 #library .opcard :is(.ost,b,small){z-index:2;display:block;width:max-content;transform-origin:0 100%}#library .opcard :is(b,small){position:relative}
@@ -1233,7 +1236,10 @@ html body #library[data-color=Rarity] .opcard{--c1:color-mix(in srgb,var(--r) 62
 #library .opcard::after{content:'';position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--ic)*1.9);background:linear-gradient(#0b0b0dcc,#0b0b0d00);opacity:0;transition:opacity .4s ease;pointer-events:none}#library[data-stars="By icon"] .opcard::after{opacity:1}
 html body #library .opcard b{font:700 var(--name)/1.15 'WikiName','Oswald','Arial Narrow',sans-serif!important}
 html body #library .opcard small{font:700 var(--title)/1.25 'WikiName','Oswald','Arial Narrow',sans-serif!important;color:#c3c5ca}
-#library[data-names=Top] .otxt:not(:has(small)) b{margin-bottom:calc(var(--title)*1.25)}
+#library:is([data-names=Top],[data-names=Faction]) .otxt:not(:has(small:not(.ofac))) b{margin-bottom:calc(var(--title)*1.25)}
+/* faction under the name: always there, shown only in the Faction style, where it takes the title's line. A long one shrinks without moving the name */
+html body #library .opcard small.ofac{display:none}html body #library[data-names=Faction] .opcard small.ofac{display:block}#library[data-names=Faction] .otxt:has(.ofac) b{margin-bottom:0!important}
+html body #library .opcard small{line-height:calc(var(--title)*1.25)!important}
 #library .opcard::before{content:'';position:absolute;left:-42%;top:-14%;width:184%;aspect-ratio:1;background:var(--logo,none) 50%/contain no-repeat;opacity:0;transition:opacity .45s ease}#library[data-logo=Behind] .opcard::before{opacity:.58}
 #library .otxt::after{content:'';position:absolute;z-index:1;right:-8px;bottom:-5px;width:74px;height:74px;background:var(--logo,none) 50%/contain no-repeat;opacity:0;transition:opacity .45s ease}#library[data-logo=Corner] .otxt::after{opacity:.3}
 #library .lnone{grid-column:1/-1;margin:0;padding:48px 0;text-align:center;color:var(--soft)}
@@ -1254,9 +1260,15 @@ html body #library .opcard small{font:700 var(--title)/1.25 'WikiName','Oswald',
   html body #library .opcard{--name:25px;--title:13px;--pb:7px;--pl:9px;--ic:34px;--st:12px;--tx:124px;height:100%}#library .opcard:focus-visible{outline-offset:-3px}
   #library .otxt::after{width:112px;height:112px;right:-16px;bottom:-12px}
   #library .lnone{width:calc(100vw - 100px);align-self:start}
-@media (max-height:520px){#library{--rows:1}#library .lrail img{width:28px;height:28px}}
+@media (max-height:520px){#library{gap:6px;padding:6px;grid-template-columns:minmax(0,1fr) 48px}#library #cards{gap:6px}#library .lrail{grid-template-rows:38px;gap:3px}#library .lrail img{width:24px;height:24px}
+  html body #library #search{height:38px;margin-left:52px;font-size:15px!important}html body #library .lset button{height:38px;padding:0 11px;font-size:14px}html body #library .lstars button{padding:0 8px}
+  html body #library .opcard{--name:clamp(12px,4.1vh,19px);--title:clamp(7.5px,2.2vh,10px);--pb:3px;--pl:5px;--ic:clamp(17px,5.4vh,26px);--st:clamp(7px,2.1vh,10px);--tx:clamp(48px,17vh,80px);border-bottom-width:3px}#library .opcard .ost{letter-spacing:0}
+  #library .otxt::after{width:clamp(44px,16vh,72px);height:clamp(44px,16vh,72px);right:-8px;bottom:-6px}#library .opcard .av{font-size:1.8rem}}
 @media (min-height:860px){html body #library .opcard{--name:32px;--title:16.5px;--pb:9px;--pl:12px;--ic:42px;--st:15px;--tx:155px}#library .otxt::after{width:150px;height:150px}}
 @media (min-height:1250px){#library{--rows:3}}
+@media (max-height:520px){html body:has(#library:not([hidden])) #burger{width:38px;height:38px;left:calc(6px + env(safe-area-inset-left,0px));top:calc(6px + env(safe-area-inset-top,0px))}}
+/* a tablet held upright: the two columns share the width */
+@media (orientation:portrait) and (pointer:coarse) and (min-width:500px) and (max-width:1300px){html body #view .stage>.hl,html body #view .stage>.hr{font-size:clamp(10px,1.95cqw,20px)}html body #view .stage>.hl{width:45%}html body #view .stage>.hl.has-sum{width:calc(45% + 5.6em)}html body #view .stage>.hr{width:47%}}
 /* Personalize, opened from the menu */
 #pers{position:fixed;z-index:39;left:10px;top:calc(62px + env(safe-area-inset-top,0px));width:372px;box-sizing:border-box;max-height:calc(100dvh - 72px);overflow:auto;padding:14px;background:#1d1d20;border:1px solid #666;color:#fff;font:16px/1.3 'WikiBody','Roboto Condensed','Arial Narrow',sans-serif}
 #pers{transition:opacity .28s ease,translate .28s cubic-bezier(.2,.8,.2,1),display .28s allow-discrete}#pers[hidden]{display:none;opacity:0;translate:0 -12px}@starting-style{#pers:not([hidden]){opacity:0;translate:0 -12px}}
@@ -1290,7 +1302,7 @@ html body #pers .preset{width:100%;margin-top:14px;background:none;border:1px so
 </head>
 <body>
 <button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 31 · 1 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><small id="ver">Version 33 · 1 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" placeholder="Search" aria-label="Search operators by name, class or tag"><div class="lset lstars" role="group" aria-label="Rarity"></div><div class="lset lsort" role="group" aria-label="Sort by"></div></div><div id="cards"></div><div class="lrail" role="group" aria-label="Class"></div></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -1829,7 +1841,11 @@ const RARITY={6:'#ff8a1f',5:'#ffc93c',4:'#b9a3e6',3:'#4fb3ea',2:'#c9d64a',1:'#b5
 const LIB_CLASSES=['vanguard','guard','defender','sniper','caster','medic','supporter','specialist'];
 const rareOf=o=>Math.max(0,Math.min(6,parseInt(o.rarity)||0)),classOf=o=>String(o.cls||'').trim().toLowerCase();
 // how this device likes its library
-const LOOKS={logo:['Faction logo',['Corner','Behind','Off']],color:['Card colour',['Operator','Rarity','Grey']],names:['Name style',['Bottom','Top','Big']],stars:['Stars',['Above name','By icon']],bg:['Background',['Panels','Dots','Plain']],open:['Transition',['Fade','Merge']]},SORTS=['Rarity','Name','Newest'];
+// faction names as the English game writes them: the group or team, or the country when there is none. Operators with a title are not needed here
+const FACTIONS=new Map(Object.entries({"Abyssal Hunters":"Andreana|Gladiia|Skadi|Specter|Ulpianus","Ave Mujica":"Mutsumi Wakaba|Nyamu Yūtenji|Sakiko Togawa|Uika Misumi|Umiri Yahata","Babel":"Hoederer|Ines|W|Wiš'adel","Blacksteel Worldwide":"Almond|Franka|Jessica|Liskarm|Surfer|Vanilla","Bolívar":"Caper|Gracebearer|Greyy|La Pluma|Lutonada|Pedro|Tecno|Tequila","Chiave Gang":"Aosta|Broca|Chiave","Columbia":"Aciddrop|Aphrissa|Astesia|Beanstalk|Bobbing|Cairn|Coldshot|Contrail|Corroserum|Cuora|Cutter|Ho'olheyak|Jackie|Kafka|Melanite|Mountain|Pinecone|Pudding|Quartz|Roberta|Robin|Skybox|Tin Man|Tippi|Vigna|Windflit","Followers":"Nearl|Nightingale|Shining","Glasgow":"Dagda|Indra|Morgan|Siege","Higashi":"Akafuyu|Haruka|Kazemaru|Kichisei|Kirara|Matoimaru|Matsukiri|Mizuki|Saga|Shirayuki|Tsukinogi|Utage","Iberia":"Blue Poison|Glaucus|Highmore|Indigo|Irene|Lumen|Rose Salt|Thorns|Whisperain","Karlan Trade CO., LTD":"Courier|Degenbrecher|Gnosis|Matterhorn|SilverAsh","Kazimierz":"Blemishine|Gravel|Meteor|Młynar|Platinum|Proviso|Whislash","Kjerag":"Aurora|Cliffheart|Kjera|Pramanix|Snow Hunter","Laios's Party":"Chilchuck|Laios|Marcille|Senshi","Laterano":"Ambriel|Archetto|Arene|CONFESS-47|Enforcer|Executor|Fiammetta|Insider|Lemuen|Mostima|Plume|Sankta Miksaparato|Spuria|Virtuosa","Lee's Detective Agency":"Aak|Hung|Lee|Waai Fu","Leithanien":"Akkord|Bassline|Carnelian|Czerny|Diamante|Earthspirit|Ebenholz|Eyjafjalla|Lessing|Viviana","Lungmen Guard Department":"Ch'en|Hoshiguma|Swire","Minos":"Conviction|Erato|Pallas|Sideroca|Varkáris|Vulcan","Op Team A4":"Durin|Kirin R Yato|Noir Corne|Rangers|Rathalos S Noir Corne|Yato","Penguin Logistics":"Croissant|Exusiai|Sora|Texas","Pinus Sylvestris":"'Justice Knight'|Ashlock|Fartooth|Flametail|Wild Mane","Reserve Op Team A1":"Beagle|Fang|Hibiscus|Kroos|Lava","Reserve Op Team A4":"Adnachiel|Ansel|Cardigan|Melantha|Steward","Reserve Op Team A6":"Catapult|Midnight|Orchid|Popukar|Spot|Violet Mizutsune Orchid|Zinogre S Catapult","Rhine Lab":"Astgenne|Dorothy|Ifrit|Magallan|Mayer|Muelsyse|Nasti|Ptilopsis|Saria|Silence","Rhodes Island":"12F|Amiya|Cantabile|Castle-3|Ceobe|Chestnut|Civilight Eterna|Click|Closure|Crownslayer|Dobermann|Dur-nar|Elysium|Entelechia|Ethan|Firewatch|Flamebringer|Folinic|Friston-3|Frostleaf|GALLUS²|Gavial|GreyThroat|Heavyrain|Humus|Kal'tsit|Kal'tsit Esperanta|Lancet-2|Meteorite|Mitm|Mon3tr|Mudrock|Myrrh|Myrtle|Nymph|Odda|Paprika|Perfumer|PhonoR-0|Podenco|Pozëmka|Quercus|Rhodes Island Recon|Surtr|Sussurro|THRM-EX|Terra Research Commission|U-Official|Warfarin|Weedy","Rhodes Island-Elite Operator":"Blaze|Logos|Mantra|Mechanist|Raidian|Rosmontis","Rim Billiton":"Alanna|April|Asbestos|Ayerscarpe|Blacknight|Cement|Firewhistle|Honeyberry|Leonhardt|Ray|Savage|Warmy","S.W.E.E.P.":"Ascalon|Projekt Red|Scavenger","Sami":"Bibeak|Gitano|Qanipalaat|Santalla|Typhon|Valarqvin","Sargon":"Beeswax|Bubble|Estelle|Eunectes|Flint|Hadiya|Kestrel|Manticore|Minimalist|Narantuya|Papyrus|Passenger|Pepe|Philae|Sand Reckoner|Scene|Sesa|Titi|Tomimi|Totter|Tuye|Wulfenite","Siesta":"Bryophyta|Ceylon|Poncirus|Schwarz","Siracusa":"Angelina|Aroma|Bellone|Figurino|Lappland|Lunacub|Penance|Provence|Ripresa|Shamare|Suzuran|Vermeil|Vigil|Vulpisfoglia","Tara":"Brigid|Harmonie|Necrass","Team Rainbow":"Ash|Blitz|Doc|Ela|Frost|Fuze|Iana|Tachanka","Ursus":"Beehunter|Botani|Crackborne|Hellagur|Snegurochka|Ukusik|Vetochki|Viy","Ursus Student Self-government Group":"Absinthe|Gummy|Istina|Leto|Rosa|Zima","Victoria":"Bagpipe|Bena|Breeze|Catherine|Delphine|Goldenglow|Grani|Harold|Haze|Heidi|Horn|Iris|May|Mint|Miss.Christine|Mousse|Nightmare|Nowell|Phantom|Puzzle|Reed|Rockrock|Saileach|Shalem|Skyfire|Stainless|Toddifons|Tragodia|Vendela|Verdant|Vina Victoria","Yan":"Grain Buds|Jieyun|Ju|Leizi|Luo Xiaohei|Mr. Nothing|Mulberry|Nine-Colored Deer|Purestream|Qiubai|Record Keeper|Taraxacum|Wanqing|Wind Chimes|Windscoot|Xingzhu|Zuo Le","Yan-Lungmen":"Bison|FEater|Jaye|Lin|Rope|Shaw|Snowsant","Yan-Sui":"Chongyue|Dusk|Ling|Nian|Shu|Wang|Yu","Ægir":"Deepcolor|Lucilla|Underflow"}).flatMap(([f,l])=>l.split('|').map(n=>[n.toLowerCase(),f])));
+const plainName=n=>String(n||'').replace(/[\u2018\u2019]/g,"'").replace(/\s*\(.*\)\s*$/,'').trim().toLowerCase();
+const factionOf=o=>String(o.facName||'').trim()||FACTIONS.get(plainName(o.name))||'';
+const LOOKS={logo:['Faction logo',['Corner','Behind','Off']],color:['Card colour',['Operator','Rarity','Grey']],names:['Name style',['Bottom','Top','Big','Faction']],stars:['Stars',['Above name','By icon']],bg:['Background',['Panels','Dots','Plain']],open:['Transition',['Fade','Merge']]},SORTS=['Rarity','Name','Newest'];
 const LOOK0={logo:'Corner',color:'Grey',names:'Top',stars:'Above name',bg:'Dots',open:'Fade',sort:'Rarity'};
 let libLook=(()=>{let got={};try{got=JSON.parse(localStorage.getItem('akLibrary'))||{};}catch(e){}if(got.names==='Stars up'){got.names='Bottom';got.stars='By icon';}return Object.fromEntries(Object.entries(LOOK0).map(([k,v])=>[k,(k==='sort'?SORTS:LOOKS[k][1]).includes(got[k])?got[k]:v]));})();
 let libCls='',libStar=0;
@@ -1866,12 +1882,29 @@ const ownPortrait=(o,e)=>typeof e==='string'?o.skins?.[+e.slice(1)]?.portrait:e=
 const lookArt=(o,e)=>typeof e==='string'?o.skins?.[+e.slice(1)]?.art:o['art'+e];
 const portraitOf=o=>realPic(ownPortrait(o,lookOf(o)))||realPic(o.portrait)||realPic(o.portrait1);
 const realPic=v=>typeof v==='string'&&v&&!v.startsWith('img:')?v:'';
+// what a card still needs from online storage: its portrait (or, only when it has none, the head icon) and its faction logo
+const coming=v=>isKey(v)&&!!getLS('akUrl')&&!absent.has(v.slice(4))&&!failed.has(v.slice(4));
+function cardWants(o){
+  const list=[ownPortrait(o,lookOf(o)),o.portrait,o.portrait1,lookIcon(o),o.icon].filter(Boolean);
+  const first=list.find(v=>realPic(v)||coming(v));
+  return {pic:first&&!realPic(first)?first:'',logo:coming(o.faction)?o.faction:''};
+}
+// cards on screen, and the next few along, ask for their pictures: portraits first, left to right, then logos
+let cardEye=null;
+function watchCards(){
+  cardEye?.disconnect();if($('library').hidden)return;
+  cardEye=new IntersectionObserver(all=>{
+    const needs=all.filter(x=>x.isIntersecting).map(x=>ops.find(o=>String(o.id)===x.target.dataset.op)).filter(Boolean).map(cardWants);
+    const list=[...needs.map(n=>n.logo).reverse(),...needs.map(n=>n.pic).reverse()].filter(Boolean);if(list.length)wantPics(list);
+  },{root:$('cards'),rootMargin:'0px 500px'});
+  document.querySelectorAll('#cards .opcard[data-op]').forEach(c=>{const o=ops.find(x=>String(x.id)===c.dataset.op),n=o&&cardWants(o);if(n&&(n.pic||n.logo))cardEye.observe(c);});
+}
 function opCard(o){
-  const r=rareOf(o),tall=portraitOf(o),face=realPic(lookIcon(o)),src=tall||face,logo=realPic(o.faction),icon=builtIn(CLASS_ICONS,o.cls)||realPic(o.clsIcon);
+  const r=rareOf(o),wait=cardWants(o).pic,tall=wait?'':portraitOf(o),face=wait?'':realPic(lookIcon(o)),src=tall||face,logo=realPic(o.faction),icon=builtIn(CLASS_ICONS,o.cls)||realPic(o.clsIcon);
   const m=/^(.+?)\s+(the\s+.+)$/i.exec(String(o.name||'').trim());
   return '<button type="button" class="opcard" data-op="'+o.id+'" title="'+esc([o.name,o.sub].filter(Boolean).join(' · '))+'" style="--r:'+(RARITY[r]||'#77777c')+(logo?';--logo:url('+esc(logo)+')':'')+'">'
-    +(src?'<img class="opic'+(tall?'':' face')+'" alt="" src="'+esc(src)+'">':av('',o.name))+(icon?'<img class="ocls" alt="'+esc(o.cls)+'" src="'+esc(icon)+'">':'')
-    +'<span class="ost" aria-label="'+r+' stars">'+('★'.repeat(r)||'&nbsp;')+'</span><span class="otxt"><b>'+esc(m?m[1]:o.name||'Unnamed')+'</b>'+(m?'<small>'+esc(m[2])+'</small>':'')+'</span></button>';
+    +(src?'<img class="opic'+(tall?'':' face')+'" alt="" src="'+esc(src)+'">':wait?'<span class="owait"></span>':av('',o.name))+(icon?'<img class="ocls" alt="'+esc(o.cls)+'" src="'+esc(icon)+'">':'')
+    +'<span class="ost" aria-label="'+r+' stars">'+('★'.repeat(r)||'&nbsp;')+'</span><span class="otxt"><b>'+esc(m?m[1]:o.name||'Unnamed')+'</b>'+(m?'<small>'+esc(m[2])+'</small>':factionOf(o)?'<small class="ofac">'+esc(factionOf(o))+'</small>':'')+'</span></button>';
 }
 let picShape=1.88;const readyArt=new Image();const cardsMade=new Map();
 function library(){
@@ -1889,10 +1922,10 @@ function library(){
   lib.querySelector('.lsort').innerHTML=SORTS.map(s=>'<button type="button" data-libsort="'+s+'"'+press(libLook.sort===s)+'>'+s+'</button>').join('');
   // cards that did not change are kept, so their pictures never blink
   const now=new Map(),made=document.createElement('div');
-  grid.replaceChildren(...list.map(o=>{const html=opCard(o),old=cardsMade.get(o.id);let el=old?.html===html&&old.el;if(!el){made.innerHTML=html;el=made.firstChild;}now.set(o.id,{html,el});return el;}));
+  grid.replaceChildren(...list.map(o=>{const html=opCard(o),old=cardsMade.get(o.id);let el=old?.html===html&&old.el;if(!el){made.innerHTML=html;el=made.firstChild;if(old?.el.querySelector('.owait'))el.classList.add('came');}now.set(o.id,{html,el});return el;}));
   now.forEach((v,k)=>cardsMade.set(k,v));cardsMade.forEach((v,k)=>{if(!ops.some(o=>o.id===k))cardsMade.delete(k);});
-  if(!list.length)grid.innerHTML='<p class="lnone">'+(ops.length?'No operators match. Clear the search or choose All.':'No operators to show yet.')+'</p>';
-  grid.scrollLeft=at;fitCards();
+  if(!list.length)grid.innerHTML='<p class="lnone">'+(ops.length?'No operators match. Clear the search or choose All.':'No operators to show yet.')+'</p>';if(!ops.length&&window.LOADING)grid.innerHTML='<span class="opcard" style="--r:#55575d"><span class="owait"></span></span>'.repeat(14);
+  grid.scrollLeft=at;fitCards();watchCards();
   seekSpots();
   list.forEach(o=>{const src=portraitOf(o)||realPic(lookIcon(o));if(src){setTint(now.get(o.id).el,tints[tintKey(o,src)]);findTint(o,src);}});
 }
@@ -1905,7 +1938,7 @@ function fitCards(){
   const cs=getComputedStyle(first),px=k=>parseFloat(cs.getPropertyValue(k)),N=px('--name'),T=px('--title'),P=px('--pb'),big=$('library').dataset.names==='Big',CAP=.81;
   const room=first.clientWidth-2*px('--pl')+2,low=P+T*.173,top=P+T*1.25+N*(.123+CAP);
   els.map(e=>[e,e.offsetWidth,parseFloat(getComputedStyle(e).fontSize)]).forEach(([e,w,size])=>{
-    if(!big||e.nodeName!=='B'||e.nextElementSibling){if(w>room)e.style.setProperty('font-size',size*room/w+'px','important');return;}
+    if(!big||e.nodeName!=='B'||e.nextElementSibling?.matches(':not(.ofac)')){if(w>room)e.style.setProperty('font-size',size*room/w+'px','important');return;}
     const tail=/[gjpqy]/.test(e.textContent);let f=(top-low)/CAP,k=1;if(tail)f=Math.min(f,(top-3)/(CAP+.2));
     k=Math.min(1,room/(w*f/size));if(k<.8){f*=k/.8;k=.8;}
     e.style.setProperty('font-size',f+'px','important');if(k<1)e.style.scale=k+' 1';
@@ -1921,6 +1954,7 @@ function glideNames(change){
   change();
   els.map(e=>e.getBoundingClientRect()).forEach((b,i)=>{
     const e=els[i],a=was[i],k=parseFloat(e.style.scale)||1;
+    if(b.width&&!a.width){e.animate([{opacity:0},{opacity:1}],SMOOTH);return;}
     if(!b.width||Math.abs(a.left-b.left)+Math.abs(a.bottom-b.bottom)+Math.abs(a.width-b.width)<1)return;
     e.animate([{translate:a.left-b.left+'px '+(a.bottom-b.bottom)+'px',scale:a.width/b.width*k+' '+a.height/b.height},{translate:'0 0',scale:k+' 1'}],SMOOTH);
   });
@@ -3099,7 +3133,7 @@ function form(){
   +'<div class="pages">'+PAGES.map(([id,t])=>'<button type="button" data-go-page="'+id+'" aria-pressed="'+(id===page)+'">'+t+'</button>').join('')+'</div>'
   +sec('basic',card('Profile','<div class="grid2">'+main('name')+main('tags')+segmented(FIELDS.rarity,'rarity',draft.rarity,'rarity')+segmented(FIELDS.attack,'attack',draft.attack,'attack')+'</div>')
     +card('Class and subclass',chooser('cls')+chooser('sub'))
-    +card('Icons','<p class="note">Optional. Class and subclass icons are remembered for the next operator.</p><div class="grid3">'+imageField('Class icon','clsIcon',draft.clsIcon)+imageField('Subclass icon','subIcon',draft.subIcon)+imageField('Faction photo','faction',draft.faction)+'</div>')
+    +card('Icons','<p class="note">Optional. Class and subclass icons are remembered for the next operator.</p><div class="grid3">'+imageField('Class icon','clsIcon',draft.clsIcon)+imageField('Subclass icon','subIcon',draft.subIcon)+imageField('Faction photo','faction',draft.faction)+'</div>'+input('Faction name (shown under the name in the Faction name style)'+(FACTIONS.get(plainName(draft.name))?'. Leave empty to use '+esc(FACTIONS.get(plainName(draft.name))):''),'facName',draft.facName,'facName'))
     +card('Trait',input('Description','trait',draft.trait,'desc'))
     +card('Potentials','<p class="note">For example: DP cost -1, ATK +25</p>'+[2,3,4,5,6].map(potRow).join('')))
   +sec('stats',table)
@@ -3947,7 +3981,7 @@ function markPics(){
   const off=!getLS('akUrl');
   document.querySelectorAll('img[src^="img:"]').forEach(i=>{const k=i.getAttribute('src').slice(4);i.toggleAttribute('data-missing',off||absent.has(k)||failed.has(k));});
 }
-let fetching=false,keep=0;
+let keep=0;
 async function ask_server(body){
   const res=await fetch(getLS('akUrl'),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:getLS('akToken'),v:2,...body}),signal:AbortSignal.timeout(120000)});
   const out=await res.json();
@@ -3962,33 +3996,39 @@ function picturesIn(got){
   cur=ops.find(o=>o.id===cur.id)||walk(cur,fill);
   if(draft)draft=walk(draft,fill);
   document.querySelectorAll('img[src^="img:"]').forEach(i=>{const v=got[i.getAttribute('src').slice(4)];if(v)i.src=v;});
-  frameHeads();
+  frameHeads();library();
   if($('wardrobe')&&!$('wardrobe').hidden)wardrobe(true);
   clearTimeout(keep);keep=setTimeout(persist,1500);
 }
+const onWay=new Set();let runs=0;
 async function fetchWanted(){
-  if(fetching||!getLS('akUrl'))return;
-  fetching=true;
-  try{
-    while(wanted.size){
-      // the newest requests first: that is what is being looked at now
-      const keys=[...wanted].reverse().slice(0,12);
-      const got=(await ask_server({action:'getImages',keys})).images;
-      if(!Object.keys(got).length){keys.forEach(k=>{wanted.delete(k);absent.add(k);});markPics();continue;}
-      Object.keys(got).forEach(k=>wanted.delete(k));
-      picturesIn(got);
-    }
-  }catch(e){
-    wanted.forEach(k=>failed.add(k));wanted.clear();markPics();
-    $('sync').textContent='Some pictures could not be loaded: '+e.message;
-  }finally{fetching=false;}
+  if(!getLS('akUrl'))return;
+  while(runs<4&&wanted.size){
+    // the newest requests first: that is what is being looked at now
+    const keys=[...wanted].reverse().slice(0,4);keys.forEach(k=>{wanted.delete(k);onWay.add(k);});runs++;
+    (async()=>{
+      try{
+        let got;
+        for(let n=1;;n++)try{got=(await ask_server({action:'getImages',keys})).images;break;}catch(e){if(n>=3||!(e instanceof TypeError||e instanceof SyntaxError))throw e;await new Promise(r=>setTimeout(r,n*1500));}
+        keys.forEach(k=>onWay.delete(k));
+        const none=!Object.keys(got).length;
+        keys.forEach(k=>{if(!got[k])none?absent.add(k):wanted.add(k);});
+        if(none){markPics();library();}else picturesIn(got);
+      }catch(e){
+        keys.forEach(k=>{onWay.delete(k);failed.add(k);});markPics();library();
+        $('sync').textContent='Some pictures could not be loaded: '+e.message;
+      }finally{runs--;fetchWanted();}
+    })();
+  }
 }
+// back online, or back on this tab: pictures that failed get another chance
+['online','visibilitychange'].forEach(n=>addEventListener(n,()=>{if(!document.hidden&&failed.size){failed.clear();markPics();library();}},true));
 let soon=0;
 function wantPics(tokens){
-  tokens.forEach(t=>{const k=t.slice(4);if(!absent.has(k)){failed.delete(k);wanted.delete(k);wanted.add(k);}});
+  tokens.forEach(t=>{const k=t.slice(4);if(!absent.has(k)&&!onWay.has(k)){failed.delete(k);wanted.delete(k);wanted.add(k);}});
   clearTimeout(soon);soon=setTimeout(fetchWanted,60);
 }
-new MutationObserver(()=>{const t=[...document.querySelectorAll('img[src^="img:"]')].map(i=>i.getAttribute('src'));if(t.some(x=>!wanted.has(x.slice(4))))wantPics(t);markPics();})
+new MutationObserver(()=>{const t=[...document.querySelectorAll('img[src^="img:"]')].map(i=>i.getAttribute('src'));if(t.some(x=>!wanted.has(x.slice(4))&&!onWay.has(x.slice(4))&&!failed.has(x.slice(4))))wantPics(t);markPics();})
   .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 // a backup file must hold the pictures themselves, so fetch any that are still online
 async function fetchAll(list){
@@ -4223,9 +4263,10 @@ let savedAt='';
     if(list?.length&&String(at||'').startsWith(SCRIPT_URL+'|')){ops=list;savedAt=at;cur=ops[0];start();}
     canSave=true;
   }catch(e){}
-  stopper=new AbortController();began=Date.now();if(!ops.length)say('Loading…');
+  stopper=new AbortController();began=Date.now();if(!ops.length){window.LOADING=true;library();say('Loading…');}
   try{
     const head=(await call({action:'get',info:true})).meta;
+    window.LOADING=false;if(!head)library();
     if(!head)return ops.length?0:say('Nothing online yet.');
     const at=SCRIPT_URL+'|'+head.updatedAt;
     if(ops.length&&at===savedAt)return say('');
@@ -4236,7 +4277,7 @@ let savedAt='';
     if(!had)start();
     else{document.querySelector('[data-tab=view]').hidden=!ops.length;library();if(watching){if(again)view();else{shown=null;if(ops.length)view();tab('library');}}}
     say('');persist();
-  }catch(e){say(ops.length?'':'Could not load: '+e.message);}
+  }catch(e){window.LOADING=false;library();say(ops.length?'':'Could not load: '+e.message);}
 })();
 // switch art: A/D, left/right keys or drag
 const canFlip=()=>!$('view').hidden&&ops.length>1;
