@@ -1166,6 +1166,9 @@ html body #pers .pswitch{display:flex;align-items:center;justify-content:space-b
 .phone .stage .art,html.phone body .trust,html.phone body .trust input[type=range]{touch-action:none}
 @media (prefers-reduced-motion:reduce){#pers,#pers *,html body #pers .plive .prow button{transition:none!important}}
 @property --c1{syntax:'<color>';inherits:true;initial-value:#85898f}@property --c2{syntax:'<color>';inherits:true;initial-value:#54575d}@property --c3{syntax:'<color>';inherits:true;initial-value:#2f3034}
+.inapp *{-webkit-tap-highlight-color:transparent}
+.appold{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;z-index:30!important;pointer-events:none!important;background-color:#1d1d20!important}
+#appfly{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
 ::view-transition-group(*){animation-duration:.26s}::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:ease}
 :root.merging #art{view-transition-name:opart}:root.merging #hudL{view-transition-name:hudl}:root.merging #hudR{view-transition-name:hudr}:root.merging #hanger{view-transition-name:hanger}:root.merging #livebtn{view-transition-name:livebtn}:root.merging #burger{view-transition-name:burger}:root.merging #opback{view-transition-name:opback}:root.merging .stage .art{transition:none!important}
 :root.merging::view-transition{background:#1d1d20}
@@ -1374,7 +1377,7 @@ html body #view.cut #gdress,html body #view.cut #art{transition:none}
 canvas.fly{position:absolute;max-width:none;pointer-events:none}html body #view.bigmove canvas.fly{z-index:13}html body #view.fly #gart,html body #view.bigmove.fly #art{visibility:hidden}html body #view.glide.land:not(.big):not(.dress) #art,html body #view.bigmove.land:not(.big) #gart{visibility:visible;transition:none}html body #view.glide.land:not(.dress) #gart{visibility:hidden}html body #view.bigmove.land:not(.big) #art{visibility:hidden;transition:none}
 </style>
 <button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 79.1 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 79.2 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -2189,7 +2192,66 @@ function mergeAt(){
   if(ph/pw>picShape)ph=pw*picShape;else{const t=ph/picShape;x+=(pw-t)/2;pw=t;}
   return w&&inSight({left:x,top:y,right:x+pw,bottom:y+ph})?{x,y,w:pw}:null;
 }
+const IN_APP=/; wv\)/.test(navigator.userAgent);if(IN_APP)document.documentElement.classList.add('inapp');
+let appEnd=null;
+function appSwap(change,id){
+  appEnd?.();
+  const names=['library','view','tag'],old=names.map(n=>$(n)).find(e=>!e.hidden),shown=old&&getComputedStyle(old).display,left=$('cards').scrollLeft,merge=libLook.open==='Merge';
+  const card=()=>id!=null&&!$('library').hidden?[...$('cards').children].find(c=>c.dataset.op===String(id)):null,sees=c=>c&&inSight(c.getBoundingClientRect());
+  const box=e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};},picOf=e=>e?.tagName==='IMG'?e:e?.querySelector('img');
+  const target=ops.find(o=>String(o.id)===String(id)),e0=target&&lookOf(target),out=sees(card())?card().querySelector('.opic'):null;
+  const going=merge&&!!out&&old===$('library')&&Array.isArray(spotOf(target,e0))&&portraitOf(target)===ownPortrait(target,e0);
+  let inArt=merge&&old===$('view')&&target&&target.id===cur.id&&ownPortrait(cur,elite)===portraitOf(cur)?mergeAt():null;
+  const artImg=()=>document.querySelector('#art img'),artBox=i=>{const r=i.getBoundingClientRect(),k=Math.min(r.width/i.naturalWidth,r.height/i.naturalHeight),w=i.naturalWidth*k,h=i.naturalHeight*k;return {x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h};};
+  const d=Math.min(devicePixelRatio||1,2),shrink=(src,w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.min(2048,Math.round(w*d)));c.height=Math.max(1,Math.round(c.width*h/w));c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c;};
+  const cut=(i,w,h)=>{const c=document.createElement('canvas'),k=Math.max(w/i.naturalWidth,h/i.naturalHeight),p=getComputedStyle(i).objectPosition.split(' ').map(v=>/%$/.test(v)?parseFloat(v)/100:.5),s=2*d;c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(i,(w-i.naturalWidth*k)*p[0]*s,(h-i.naturalHeight*k)*(p[1]??.5)*s,i.naturalWidth*k*s,i.naturalHeight*k*s);return c;};
+  let from=null,pic=null,art=null;
+  if(going){from=box(out);const i=picOf(out);if(i?.naturalWidth)pic=cut(i,from.w,from.h);}
+  if(inArt){const i=artImg();art=artBox(i);art.pic=shrink(window.liveArt?.snap?.()||i,art.w,art.h);}
+  change();
+  const now=names.map(n=>$(n)).find(e=>!e.hidden);if(!old||!now||old===now)return;
+  old.classList.add('appold');old.style.setProperty('display',shown,'important');if(old===$('library'))$('cards').scrollLeft=left;
+  let over,off=false,fly=null,frame=0;const runs=[],moves=window.pageMoves=new Promise(r=>over=r),hid=[];
+  const hide=e=>{if(e){hid.push([e,e.style.visibility]);e.style.visibility='hidden';}};
+  const show=()=>hid.splice(0).forEach(([e,v])=>e.style.visibility=v);
+  const end=appEnd=()=>{
+    if(off)return;off=true;cancelAnimationFrame(frame);show();runs.forEach(a=>a.cancel());
+    old.classList.remove('appold');old.style.removeProperty('display');const f=fly;if(f)requestAnimationFrame(()=>requestAnimationFrame(()=>f.remove()));
+    if(appEnd===end)appEnd=null;if(window.pageMoves===moves)window.pageMoves=null;over();seekSpots();
+  };
+  const fade=ms=>{const a=old.animate({opacity:[1,0]},{duration:ms,easing:'ease',fill:'forwards'});runs.push(a);return a;};
+  const play=(ms,draw)=>{
+    fly=document.createElement('canvas');fly.id='appfly';fly.width=Math.round(innerWidth*d);fly.height=Math.round(innerHeight*d);const x=fly.getContext('2d');
+    const put=(c,r,a)=>{if(a<=0)return;x.globalAlpha=Math.min(1,a);x.drawImage(c,r.x*d,r.y*d,r.w*d,r.h*d);};let run=0,last=0;
+    const step=t=>{if(off)return;run+=last?Math.min(t-last,40):0;last=t;x.clearRect(0,0,fly.width,fly.height);draw(Math.min(run,ms),put);if(run<ms)frame=requestAnimationFrame(step);else end();};
+    draw(0,put);document.body.append(fly);frame=requestAnimationFrame(step);
+  };
+  const ease=k=>1-Math.pow(1-k,3),mid=(a,b,e)=>({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e}),part=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+  const small=(c,i,a)=>{const k=c.w/i.w;return {x:c.x-k*(i.x-a.x),y:c.y-k*(i.y-a.y),w:a.w*k,h:a.h*k};};
+  (async()=>{
+    if(going&&pic){
+      const i=artImg();hide($('art'));
+      try{await Promise.race([i?.decode(),new Promise(r=>setTimeout(r,500))]);}catch(e){}
+      if(off)return;frameHeads();inArt=elite===e0?mergeAt():null;
+      if(inArt){
+        const a=artBox(i),p=shrink(i,a.w,a.h),s=small(from,inArt,a),to={...inArt,h:inArt.w*from.h/from.w};fade(200);
+        [['hudL',-26],['hudR',26],['hanger',0]].forEach(([n,v])=>$(n)&&runs.push($(n).animate({opacity:[0,getComputedStyle($(n)).opacity],translate:[v+'px 0','0 0']},{duration:260,delay:210,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})));
+        play(430,(t,put)=>{const e=ease(part(t,0,330));if(t>=330)show();fly.style.opacity=1-part(t,330,430);put(p,mid(s,a,e),part(t,30,200));put(pic,mid(from,to,e),1-part(t,180,310));});return;
+      }
+      show();
+    }else if(inArt&&now===$('library')){
+      const back=card();if(back&&!sees(back))back.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
+      const o=back?.querySelector('.opic'),i=picOf(o);
+      if(o&&i?.naturalWidth){
+        const c=box(o),s=small(c,inArt,art),p=cut(i,c.w,c.h),f={...inArt,h:inArt.w*c.h/c.w};fade(200);
+        play(340,(t,put)=>{if(t>=50&&!hid.length)hide($('art'));fly.style.opacity=part(t,0,50);const e=ease(part(t,0,290)),z=1-part(t,290,340);put(art.pic,mid(art,s,e),1-part(t,50,230));put(p,mid(f,c,e),part(t,0,110)*z);});return;
+      }
+    }else if(id!=null&&now===$('library')){const back=card();if(back&&!sees(back))back.scrollIntoView({block:'center',inline:'center',behavior:'instant'});}
+    fade(260).finished.then(end,()=>{});
+  })();
+}
 function swapPage(change,id){
+  if(IN_APP&&!still()&&!document.hidden)return appSwap(change,id);
   const view=!$('view').hidden,root=document.documentElement,sees=c=>c&&inSight(c.getBoundingClientRect());
   if(still()||!document.startViewTransition||document.hidden){change();return;}
   const card=()=>id!=null&&!$('library').hidden?[...$('cards').children].find(c=>c.dataset.op===String(id)):null;
