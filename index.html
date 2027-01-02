@@ -1370,9 +1370,10 @@ html body #view.dress.game:not(.big):not(.bigmove) #art{visibility:hidden;transi
 html body #view.waits #gdress{opacity:0;visibility:hidden;transition:none}html body #view.dress.game.waits:not(.big) #art{visibility:visible;transition:none}
 html body #view.glide #gdress{opacity:1;visibility:visible;transition:none}html body #view.glide #gl{overflow:visible}html body #view.glide:not(.big) #art{visibility:hidden;transition:none}html body #view.glide .stage>:is(.hl,.hr,#hanger,#expand){z-index:13!important}#gart img{transition:filter .16s linear}html body #view.glide #gart img{filter:none}
 html body #view.cut #gdress,html body #view.cut #art{transition:none}
+canvas.fly{position:absolute;max-width:none;pointer-events:none}html body #view.bigmove canvas.fly{z-index:13}html body #view.fly #gart,html body #view.bigmove.fly #art{visibility:hidden}html body #view.glide.land:not(.big) #art,html body #view.bigmove.land:not(.big) #gart{visibility:visible;transition:none}html body #view.bigmove.land:not(.big) #art{visibility:hidden;transition:none}
 </style>
 <button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 76.1 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 77.1 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -5252,6 +5253,7 @@ function tick(t){
   raf=0;
   if(!now||want!=='1'||document.hidden||!seen||$('view').hidden||key(spec())!==now.k&&!(box.id==='gart'&&window.pageMoves))return;
   raf=requestAnimationFrame(tick);
+  if($('view').classList.contains('fly'))return;
   if(last&&t-last<(slow?31:14))return;
   const dt=last?Math.min((t-last)/1000,.1):0;last=t;
   const from=performance.now();
@@ -5286,6 +5288,13 @@ let at=null;
 box.addEventListener('pointerdown',e=>{at={x:e.clientX,y:e.clientY};});
 box.addEventListener('click',e=>{if(at&&Math.hypot(e.clientX-at.x,e.clientY-at.y)<8&&now&&playing()===main()&&main()!=='Interact')play('Interact');});
 window.liveArt={
+  snap(){
+    if(!now||!canvas||!canvas.classList.contains('on')||!box.classList.contains('live-on'))return null;
+    const s=now.s,n=s.N/s.u,N=Math.min(1600,s.N);canvas.width=canvas.height=N;view0='';mvp.ortho2d(s.x0,s.ytop-n,n,n);
+    gl.viewport(0,0,N,N);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);shader.bind();shader.setUniformi(spine.webgl.Shader.SAMPLER,0);shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX,mvp.values);
+    batch.begin(shader);backdrop();drawer.draw(batch,now.sk);batch.end();shader.unbind();
+    const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(canvas,0,0);return c;
+  },
   turn(soft){
     const s=spec(),k=key(s);if(box.id!=='gart'||now?.k===k)return;
     cancelAnimationFrame(raf);raf=0;now=null;box.classList.remove('live-on');
@@ -5430,7 +5439,7 @@ const game=(()=>{
   const ready=new Map();let ahead=0;
   function prepare(){
     clearTimeout(ahead);ahead=setTimeout(async()=>{
-      if(!dressOn||big||!gameLook())return;if(window.pageMoves){await window.pageMoves;return prepare();}const me=run,l=all(),i=at(),want=[l[i+1],l[i-1]].filter(x=>x&&/^(data|blob|https?):|^[^:]+$/.test(x[3]));
+      if(!dressOn||big||!gameLook())return;if(window.pageMoves){await window.pageMoves;return prepare();}shoot(gartPic());const me=run,l=all(),i=at(),want=[l[i+1],l[i-1]].filter(x=>x&&/^(data|blob|https?):|^[^:]+$/.test(x[3]));
       const late=[l[i+1],l[i-1]].filter(x=>x&&coming(x[3])).map(x=>x[3]);if(late.length)wantPics(late);
       for(const k of [...ready.keys()])if(!want.some(x=>x[3]===k))ready.delete(k);
       for(const x of want){
@@ -5532,30 +5541,50 @@ const game=(()=>{
 const livePlace=()=>window.liveArt?.home?.(dressOn&&!big&&gameLook()?$('gart'):$('art'));
 let moveEnd=null;const endMove=()=>{page.classList.remove('waits');const f=moveEnd;moveEnd=null;f?.();};
 const artSpot=()=>{const i=$('art').querySelector(':scope>img');return i?.naturalWidth&&i.getClientRects().length?{...drawn(i),src:i.getAttribute('src')}:null;};
-const extras=()=>[...$('gl').children].filter(x=>x.id!=='gart').concat($('gr'));
+const extras=()=>[...$('gl').children].filter(x=>x.id!=='gart'&&!x.matches('.fly')).concat($('gr'));
 const fromSpot=S=>{const i=[...$('gart').children].filter(x=>x.tagName==='IMG').at(-1);if(!i?.naturalWidth||i.getAttribute('src')!==S.src)return '';const T=drawn(i),a=$('gart').getBoundingClientRect(),k=S.w/T.w;return 'translate('+(S.x-a.left-k*(T.x-a.left))+'px,'+(S.y-a.top-k*(T.y-a.top))+'px) scale('+k+')';};
 const GLIDE={duration:440,easing:'cubic-bezier(.35,.05,.15,1)'};
+const FLY=!!window.PHONE,pause=ms=>new Promise(r=>setTimeout(r,ms));let shot=null;
+const flyEase=k=>{const at=(a,b,t)=>3*a*t*(1-t)*(1-t)+3*b*t*t*(1-t)+t*t*t;let lo=0,hi=1;for(let i=0;i<20;i++){const m=(lo+hi)/2;at(.35,.15,m)<k?lo=m:hi=m;}return at(.05,1,lo);};
+const gartPic=()=>[...$('gart').children].filter(x=>x.tagName==='IMG').at(-1);
+function shoot(img){
+  if(!FLY||!img?.naturalWidth)return;const src=img.getAttribute('src');if(shot?.src===src)return shot.wait;
+  shot?.pic?.close();const me=shot={src,pic:null},big=img.naturalWidth>2048?{resizeWidth:2048,resizeQuality:'high'}:{};
+  return me.wait=createImageBitmap(img,big).then(b=>{if(shot===me)me.pic=b;else b.close();}).catch(()=>{});
+}
+function flight(img,from,to,ms,next,land){
+  const pic=window.liveArt?.snap?.()||(shot?.src===img.getAttribute('src')&&shot.pic)||img,st=next.closest('.stage').getBoundingClientRect(),p=next.offsetParent.getBoundingClientRect();
+  const c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2),tall=img.naturalHeight/img.naturalWidth;c.className='fly';c.width=Math.round(st.width*d);c.height=Math.round(st.height*d);
+  Object.assign(c.style,{left:st.left-p.left+'px',top:st.top-p.top+'px',width:st.width+'px',height:st.height+'px'});
+  const x=c.getContext('2d');let id=0,last=0,run=0,off=false;
+  const draw=e=>{const m=k=>from[k]+(to[k]-from[k])*e,w=m('w')*d;x.clearRect(0,0,c.width,c.height);x.drawImage(pic,(m('x')-st.left)*d,(m('y')-st.top)*d,w,w*tall);};
+  const step=t=>{if(off)return;run+=last?Math.min(t-last,50):0;last=t;const k=Math.min(1,run/ms);draw(flyEase(k));if(k<1)id=requestAnimationFrame(step);else{page.classList.remove('fly');page.classList.add('land');setTimeout(()=>{if(!off)land();},90);}};
+  draw(0);next.after(c);page.classList.add('fly');id=requestAnimationFrame(step);
+  return ()=>{off=true;cancelAnimationFrame(id);c.remove();page.classList.remove('fly','land');};
+}
 function glideIn(S){
   page.classList.remove('waits');const t=fromSpot(S);if(!t)return;
   page.classList.add('glide');let over;const moves=window.pageMoves=new Promise(r=>over=r);
-  const runs=extras().map(x=>x.animate({opacity:[0,getComputedStyle(x).opacity]},{duration:320,easing:'ease-out'})),go=$('gart').animate([{transformOrigin:'0 0',transform:t},{transformOrigin:'0 0',transform:'none'}],GLIDE);
-  const done=moveEnd=()=>{[go,...runs].forEach(a=>a.cancel());page.classList.remove('glide');if(window.pageMoves===moves)window.pageMoves=null;over();};
-  go.finished.then(()=>{if(moveEnd===done)endMove();}).catch(()=>{});
+  const runs=extras().map(x=>x.animate({opacity:[0,getComputedStyle(x).opacity]},{duration:320,easing:'ease-out'})),go=FLY?null:$('gart').animate([{transformOrigin:'0 0',transform:t},{transformOrigin:'0 0',transform:'none'}],GLIDE);
+  const stop=FLY&&flight(gartPic(),S,drawn(gartPic()),GLIDE.duration,$('gart'),()=>{if(moveEnd===done)endMove();});
+  const done=moveEnd=()=>{[go,...runs].forEach(a=>a?.cancel());if(stop)stop();page.classList.remove('glide');if(window.pageMoves===moves)window.pageMoves=null;over();};
+  go?.finished.then(()=>{if(moveEnd===done)endMove();}).catch(()=>{});
 }
 function glideOut(S){
   const t=S&&fromSpot(S);if(!t){livePlace();return false;}
   page.classList.add('glide');let over;const moves=window.pageMoves=new Promise(r=>over=r),how={...GLIDE,duration:400,fill:'forwards'};
-  const runs=extras().map(x=>x.animate({opacity:[getComputedStyle(x).opacity,0]},{duration:260,easing:'ease-in',fill:'forwards'})),go=$('gart').animate([{transformOrigin:'0 0',transform:'none'},{transformOrigin:'0 0',transform:t}],how);
-  const done=moveEnd=()=>{livePlace();page.classList.add('cut');page.classList.remove('glide','dressout');[go,...runs].forEach(a=>a.cancel());gd.offsetWidth;getComputedStyle(gd).opacity;requestAnimationFrame(()=>page.classList.remove('cut'));if(window.pageMoves===moves)window.pageMoves=null;over();};
-  go.finished.then(()=>{if(moveEnd===done)endMove();}).catch(()=>{});return true;
+  const runs=extras().map(x=>x.animate({opacity:[getComputedStyle(x).opacity,0]},{duration:260,easing:'ease-in',fill:'forwards'})),go=FLY?null:$('gart').animate([{transformOrigin:'0 0',transform:'none'},{transformOrigin:'0 0',transform:t}],how);
+  const stop=FLY&&flight(gartPic(),drawn(gartPic()),S,how.duration,$('gart'),()=>{if(moveEnd===done)endMove();});
+  const done=moveEnd=()=>{livePlace();page.classList.add('cut');page.classList.remove('glide','dressout');[go,...runs].forEach(a=>a?.cancel());if(stop)stop();gd.offsetWidth;getComputedStyle(gd).opacity;requestAnimationFrame(()=>page.classList.remove('cut'));if(window.pageMoves===moves)window.pageMoves=null;over();};
+  go?.finished.then(()=>{if(moveEnd===done)endMove();}).catch(()=>{});return true;
 }
 setDress=on=>{
   if(on===dressOn||on&&(!cur.id||!all().length))return;clearTimeout(out);endMove();
   const gl=gameLook()&&!calm()&&!big&&!page.hidden&&(!on||cur['art'+elite]||typeof elite==='string'),from=on&&gl?artSpot():null,same=!on&&gl&&wornLook===elite,to=same?artSpot():null;
   if(on){closePops();persShut();wornLook=gameLook()?elite:null;page.classList.toggle('game',gameLook());page.classList.toggle('mine',!gameLook());face().chibiAt.append(box);}
-  dressOn=on;if(from)page.classList.add('waits');if(on)Promise.resolve(face().draw()).then(()=>{if(from&&dressOn===on)glideIn(from);livePlace();});else{if(!same)livePlace();face().shut();if(wornLook!==null){elite=wornLook;wornLook=null;if(!page.hidden)art();}}
+  dressOn=on;if(from)page.classList.add('waits');if(on)Promise.all([face().draw(),from&&FLY?Promise.race([shoot($('art').querySelector(':scope>img')),pause(400)]):0]).then(()=>{if(from&&dressOn===on)glideIn(from);livePlace();});else{if(!same)livePlace();face().shut();if(wornLook!==null){elite=wornLook;wornLook=null;if(!page.hidden)art();}}
   const gone=same&&glideOut(to);
-  page.classList.toggle('dress',on);page.classList.toggle('dressout',!on);if(!on)out=setTimeout(()=>page.classList.remove('dressout'),gone?460:340);
+  page.classList.toggle('dress',on);page.classList.toggle('dressout',!on);if(!on)out=setTimeout(()=>page.classList.remove('dressout'),gone?FLY?900:460:340);
   md.inert=!on||gameLook();gd.inert=!on||!gameLook();[$('hudL'),$('hudR'),$('hanger'),$('expand'),$('burger')].forEach(x=>x.inert=on);
   if(on)requestAnimationFrame(()=>face().size());
   $('hanger').setAttribute('aria-expanded',on);chibi();backSync();
@@ -5584,13 +5613,14 @@ setBig=async on=>{
   page.classList.add('bigmove');bigNow(on);frameHeads();
   const a=A.getBoundingClientRect(),T=drawn(im),put=S=>{const k=S.w/T.w;return 'translate('+(S.x-a.left-k*(T.x-a.left))+'px,'+(S.y-a.top-k*(T.y-a.top))+'px) scale('+k+')';};
   window.artMoving=true;window.liveArt?.home?.(A);
-  const run=A.animate([{transformOrigin:'0 0',transform:put(from)},{transformOrigin:'0 0',transform:on?'none':put(drawn(gi))}],{duration:420,easing:'cubic-bezier(.35,.05,.15,1)',fill:'forwards'});
-  const done=moveEnd=()=>{window.artMoving=false;livePlace();run.cancel();page.classList.remove('bigmove');};
-  run.finished.then(()=>{if(moveEnd===done)endMove();}).catch(()=>{});
+  const run=FLY?null:A.animate([{transformOrigin:'0 0',transform:put(from)},{transformOrigin:'0 0',transform:on?'none':put(drawn(gi))}],{duration:420,easing:'cubic-bezier(.35,.05,.15,1)',fill:'forwards'});
+  const stop=FLY&&flight(im,from,on?T:drawn(gi),420,A,()=>{if(moveEnd===done)endMove();});
+  const done=moveEnd=()=>{window.artMoving=false;livePlace();run?.cancel();if(stop)stop();page.classList.remove('bigmove');};
+  run?.finished.then(()=>{if(moveEnd===done)endMove();}).catch(()=>{});
 };
 addEventListener('click',e=>{if(dressOn&&!big&&e.target.closest('#opback')){e.stopImmediatePropagation();e.preventDefault();setDress(false);}},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&dressOn&&!big){e.stopImmediatePropagation();setDress(false);}},true);
-new MutationObserver(()=>{if(page.hidden&&dressOn)setDress(false);}).observe(page,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{if(page.hidden&&shot){shot.pic?.close();shot=null;}if(page.hidden&&dressOn)setDress(false);}).observe(page,{attributes:true,attributeFilter:['hidden']});
 addEventListener('resize',()=>{if(page.classList.contains('glide'))endMove();if(dressOn)face().size();});
 
 {
