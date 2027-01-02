@@ -1415,6 +1415,12 @@ html body:has(#view:not([hidden])) :is(#opback,#burger):active{background:#4a4a4
 @media (hover:hover){html body:has(#view:not([hidden])) :is(#opback,#burger):hover{background:#434347}}
 @media (max-height:520px) and (orientation:landscape){html body:has(#view:not([hidden])) :is(#opback,#burger){--w:calc(var(--hb)*1.5);--back:calc(var(--hb)*2.7);top:calc(8px + env(safe-area-inset-top,0px));height:var(--hb)}html body:has(#view:not([hidden])) #opback{left:calc(8px + env(safe-area-inset-left,0px));padding-left:calc(var(--hb)*.4)}html body:has(#view:not([hidden])) #burger{left:calc(8px + var(--back) + env(safe-area-inset-left,0px))}html body:has(#view:not([hidden])) #burger i{width:calc(var(--hb)*.56)}}
 html body:has(#view.big:not([hidden])) #opback{opacity:0;pointer-events:none}html body:has(#view.big:not([hidden])) #burger{opacity:0;pointer-events:none}
+/* Merge does not touch Back and the menu: they stay still, on top of everything that moves */
+:root.merging::view-transition-group(burger),:root.merging::view-transition-group(opback){z-index:9;animation:none}
+:root.merging::view-transition-old(burger),:root.merging::view-transition-old(opback){animation:none;opacity:0}:root.merging::view-transition-new(burger),:root.merging::view-transition-new(opback){animation:none;opacity:1}
+/* the summon and range pop-ups are drawn at the size of the rest of the page; --pz is set with the window's size */
+.sumover>div,.rangecard{zoom:var(--pz,1)}.sumover>div{width:min(560px,calc(94vw/var(--pz,1)));max-height:calc(90vh/var(--pz,1))}
+.rangecard{width:clamp(min(320px,calc(92vw/var(--pz,1))),calc(60vw/var(--pz,1)),600px);min-height:min(250px,calc(56vh/var(--pz,1)))}
 /* library: the class icons slide out to the side and back */
 #library .lrail{z-index:5;pointer-events:none}#library .lrail button{pointer-events:auto}
 #library .lrail button:not(:first-child){transition:translate .28s cubic-bezier(.3,.7,.3,1),opacity .2s ease,visibility 0s,background .15s ease}
@@ -1426,7 +1432,7 @@ html body:has(#view.big:not([hidden])) #opback{opacity:0;pointer-events:none}htm
 </head>
 <body>
 <button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 61 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 62 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -2004,6 +2010,8 @@ function popMove(o,show){
   card?.animate([low],t);
   o.animate([{opacity:0}],t).finished.then(()=>o.remove(),()=>o.remove());
 }
+// the page's own text grows with the window's height up to a point; pop-ups keep in step with it
+const popSize=()=>document.documentElement.style.setProperty('--pz',Math.max(.6,Math.min(1,innerHeight/615)).toFixed(3));popSize();addEventListener('resize',popSize);
 const shutRange=()=>{const o=document.querySelector('.rangeover:not([data-closing])');if(o)popMove(o,false);};
 document.addEventListener('click',e=>{
   if(e.target.closest('.rangeover'))return shutRange();
@@ -2309,6 +2317,7 @@ function swapPage(change,id){
   root.classList.toggle('merging',going||leaving);root.classList.toggle('leaving',leaving);
   if(pic)pic.style.viewTransitionName='opcard';
   let moving=[];
+  let over;const moves=window.pageMoves=new Promise(r=>over=r);
   const t=document.startViewTransition(async()=>{
     if(pic)pic.style.viewTransitionName='';
     change();
@@ -2330,7 +2339,7 @@ function swapPage(change,id){
     const pair=[['opcard',at(onCard.x,onCard.y,onCard.w/onCard.own),at(inArt.x,inArt.y,inArt.w/onCard.own)],['opart',at(onCard.x-k*(inArt.x-ox),onCard.y-k*(inArt.y-oy),k),at(ox,oy,1)]];
     moving=pair.map(([n,a,b])=>root.animate(leaving?[b,a]:[a,b],{duration:leaving?320:380,easing:'cubic-bezier(.3,.1,.15,1)',fill:'both',pseudoElement:'::view-transition-group('+n+')'}));
   }).catch(()=>{});
-  const done=()=>{moving.forEach(a=>a.cancel());if(pic)pic.style.viewTransitionName='';root.classList.remove('merging','leaving');seekSpots();};t.finished.then(done,done);
+  const done=()=>{moving.forEach(a=>a.cancel());if(pic)pic.style.viewTransitionName='';root.classList.remove('merging','leaving');seekSpots();if(window.pageMoves===moves)window.pageMoves=null;over();};t.finished.then(done,done);
 }
 // the big picture is made ready as soon as a card is pointed at or touched
 ['pointerover','pointerdown'].forEach(n=>$('cards').addEventListener(n,e=>{
@@ -5457,6 +5466,8 @@ function check(){
   const s=spec(),k=s&&key();
   if(!s||want!=='1'||bad.has(k)){drop();return;}
   if(page.hidden||document.hidden){if(set)Object.values(set.el).forEach(v=>v.pause());return;}
+  // a new video waits until the moving page has settled, so the move stays smooth
+  if(set?.k!==k&&window.pageMoves){window.pageMoves.then(()=>setTimeout(check,80));return;}
   if(set?.k!==k){drop();set={k,s,el:{},none:new Set(),name:'',next:'',front:null,loops:0};show(mode);return;}
   // the page redraws the art box now and then: put the videos back and go on
   Object.values(set.el).forEach(v=>{if(v.parentNode!==box)box.append(v);});fit();
@@ -5615,6 +5626,8 @@ function check(){
   btn.innerHTML=want==='1'?'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
   if(!s||want!=='1'||bad.has(k)){if(now||box.classList.contains('live-on')){load++;drop();canvas?.remove();}return;}
   if(now?.k===k){if(canvas.parentNode!==box){canvas.classList.add('on');box.append(canvas);}if(!raf){last=0;raf=requestAnimationFrame(tick);}return;}
+  // opening files and filling the graphics card would make a moving page stutter, so that waits until it has settled
+  if(window.pageMoves){window.pageMoves.then(()=>setTimeout(check,80));return;}
   if(begin.k!==k||!btn.classList.contains('busy')){begin.k=k;canvas?.remove();begin(s);}
 }
 // the panel follows the button next to the hanger, and the other way round
