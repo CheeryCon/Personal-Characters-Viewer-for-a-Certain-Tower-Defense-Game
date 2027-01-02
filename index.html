@@ -1372,7 +1372,7 @@ html body #view.glide #gdress{opacity:1;visibility:visible;transition:none}html 
 html body #view.cut #gdress,html body #view.cut #art{transition:none}
 </style>
 <button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 73 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 75 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -1925,6 +1925,13 @@ const LOOK0={logo:'Corner',color:'Grey',names:'Faction',stars:'Above name',bg:'D
 let libLook=(()=>{let got={};try{got=JSON.parse(localStorage.getItem('akLibrary'))||{};}catch(e){}
   try{if(!localStorage.getItem('akNames34')){localStorage.setItem('akNames34','1');if(got.names==='Top'){got.names='Faction';localStorage.setItem('akLibrary',JSON.stringify(got));}}}catch(e){}
   if(got.names==='Stars up'){got.names='Bottom';got.stars='By icon';}return Object.fromEntries(Object.entries(LOOK0).map(([k,v])=>[k,(k==='sort'?SORTS:LOOKS[k][1]).includes(got[k])?got[k]:v]));})();
+{
+  let eat=false;
+  const stop=e=>{if(!eat)return;e.preventDefault();e.stopImmediatePropagation();};
+  addEventListener('pointerdown',e=>{eat=libDrop==='Sub'&&!$('library').hidden&&!e.target.closest?.('#lsubs');if(eat){libDrop='';libOpens();}},true);
+  addEventListener('mousedown',e=>{if(eat&&!e.target.closest?.('#cards'))e.preventDefault();},true);
+  addEventListener('click',e=>{if(e.detail===0&&e.pointerType!=='touch')eat=false;stop(e);eat=false;},true);
+}
 let libCls='',libStar=0,libFac='',libSub='',libDrop='',facShown='';
 const SUB_ORDER='Pioneer|Charger|Tactician|Standard Bearer|Agent|Strategist|Centurion|Fighter|Arts Fighter|Instructor|Lord|Swordmaster|Soloblade|Dreadnought|Reaper|Liberator|Crusher|Earthshaker|Primal Guard|Mercenary|Protector|Guardian|Juggernaut|Arts Protector|Duelist|Fortress|Sentry Protector|Primal Protector|Marksman|Heavyshooter|Artilleryman|Deadeye|Spreadshooter|Besieger|Flinger|Hunter|Loopshooter|Skybreaker|Core Caster|Splash Caster|Mech-accord Caster|Phalanx Caster|Mystic Caster|Chain Caster|Blast Caster|Primal Caster|Shaper Caster|Medic|Multi-target Medic|Therapist|Wandering Medic|Incantation Medic|Chain Medic|Watchman|Decel Binder|Hexer|Bard|Abjurer|Summoner|Artificer|Ritualist|Supportive Ranger|Executor|Push Stroker|Ambusher|Hookmaster|Geek|Merchant|Trapmaster|Dollkeeper|Alchemist|Skyranger'.toLowerCase().split('|'),subAt=s=>{const i=SUB_ORDER.indexOf(s.toLowerCase());return i<0?999:i;};
 const subOf=o=>String(o.sub||'').trim(),subsOf=c=>c?[...new Set(ops.filter(o=>classOf(o)===c).map(subOf))].filter(Boolean).sort((a,b)=>subAt(a)-subAt(b)||a.localeCompare(b)):[];
@@ -2207,7 +2214,7 @@ document.fonts?.ready.then(fitCards);addEventListener('resize',fitCards);
     if(d.libsort==='Faction'&&libDrop!=='Faction')facShown=FAC_TOP.get(libFac)||'';
     if(d.libsort){libDrop=['Name',libDrop].includes(d.libsort)?'':d.libsort;if(d.libsort==='Faction'||libLook.sort===d.libsort&&d.libsort!=='Name'){libOpens();return;}}
     if(d.libstar?+d.libstar===libStar:d.libfac!==undefined&&d.libfac===libFac)return;
-    if(d.libsub!==undefined){if(d.libsub===libSub)return;libSub=d.libsub;}
+    if(d.libsub!==undefined){libDrop='';if(d.libsub===libSub){libOpens();return;}libSub=d.libsub;}
     else if(d.libcls===''&&!libCls){libDrop='';$('library').classList.toggle('nocls');libOpens();fitCards();return;}
     else if(d.libcls&&d.libcls===libCls){libDrop=libDrop==='Sub'?'':'Sub';if(libDrop){$('lsubs').scrollTop=0;library();}else libOpens();return;}
     else if(d.libcls!==undefined){libCls=d.libcls;libSub='';libDrop='';}
@@ -5390,7 +5397,7 @@ const game=(()=>{
   const ready=new Map();let ahead=0;
   function prepare(){
     clearTimeout(ahead);ahead=setTimeout(async()=>{
-      if(!dressOn||big||!gameLook()||window.pageMoves)return;const me=run,l=all(),i=at(),want=[l[i+1],l[i-1]].filter(x=>x&&/^(data|blob|https?):|^[^:]+$/.test(x[3]));
+      if(!dressOn||big||!gameLook())return;if(window.pageMoves){await window.pageMoves;return prepare();}const me=run,l=all(),i=at(),want=[l[i+1],l[i-1]].filter(x=>x&&/^(data|blob|https?):|^[^:]+$/.test(x[3]));
       const late=[l[i+1],l[i-1]].filter(x=>x&&coming(x[3])).map(x=>x[3]);if(late.length)wantPics(late);
       for(const k of [...ready.keys()])if(!want.some(x=>x[3]===k))ready.delete(k);
       for(const x of want){
@@ -5551,7 +5558,7 @@ setBig=async on=>{
 addEventListener('click',e=>{if(dressOn&&!big&&e.target.closest('#opback')){e.stopImmediatePropagation();e.preventDefault();setDress(false);}},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&dressOn&&!big){e.stopImmediatePropagation();setDress(false);}},true);
 new MutationObserver(()=>{if(page.hidden&&dressOn)setDress(false);}).observe(page,{attributes:true,attributeFilter:['hidden']});
-addEventListener('resize',()=>dressOn&&face().size());
+addEventListener('resize',()=>{if(page.classList.contains('glide'))endMove();if(dressOn)face().size();});
 
 {
   const bytes=s=>Uint8Array.from(atob(s.slice(s.indexOf(',')+1)),c=>c.charCodeAt(0));
