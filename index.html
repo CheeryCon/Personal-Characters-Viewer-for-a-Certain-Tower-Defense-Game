@@ -1374,7 +1374,7 @@ html body #view.cut #gdress,html body #view.cut #art{transition:none}
 canvas.fly{position:absolute;max-width:none;pointer-events:none}html body #view.bigmove canvas.fly{z-index:13}html body #view.fly #gart,html body #view.bigmove.fly #art{visibility:hidden}html body #view.glide.land:not(.big):not(.dress) #art,html body #view.bigmove.land:not(.big) #gart{visibility:visible;transition:none}html body #view.glide.land:not(.dress) #gart{visibility:hidden}html body #view.bigmove.land:not(.big) #art{visibility:hidden;transition:none}
 </style>
 <button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 78.2 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 79.1 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -2512,14 +2512,14 @@ function updateLeft(){
   updateSummon();decodeStats();
 }
 function renderMod(){
-  const mods=modList(),x=mods[modSel],n=x?stageOf(x):0,has=mods.length||onlyOrig(),about=origMod()?.desc,at=t=>rich(x?ranked(t,n):t),upgraded=t=>rich(withPotential(stageText(t,n),modPot(x,n)));
+  const mods=modList(),x=mods[modSel],n=x?stageOf(x):0,has=mods.length||onlyOrig(),about=origMod()?.desc,at=t=>rich(x?ranked(t,n):t),upgraded=t=>rich(exactAt(x,n)??withPotential(stageText(t,n),modPot(x,n)));
   const tab=(i,icon,label,name,m)=>'<button type="button" class="mtab"'+glow(m)+' data-modtab="'+i+'" aria-pressed="'+(i===(x?modSel:-1))+'" aria-label="'+esc(name)+'">'+icon+'<span>'+label+'</span></button>';
   const talents=talentRows().map(({t,off})=>{
     if(off)return '<span class="chip off">'+spaced(t.name)+MINILOCK+'</span><p class="offtext">'+unlockText(t)+'</p>';
-    const up=x&&n>1&&x.tdesc&&String(x.talent||'').trim().toLowerCase()===String(t.name||'').trim().toLowerCase();
+    const up=x&&n>1&&x.tdesc&&exactAt(x,n)!==''&&String(x.talent||'').trim().toLowerCase()===String(t.name||'').trim().toLowerCase();
     return '<span class="chip">'+spaced(t.rename||t.name)+'</span><p>'+gaps(up?upgraded(talentText(x,n)):rich(withPotential(t.desc||'',t)))+'</p>';
   });
-  if(x&&n>1&&x.tdesc&&!pick(cur.talents,0).some(t=>String(t.name||'').trim().toLowerCase()===String(x.talent||'').trim().toLowerCase()))talents.push((x.talent?'<span class="chip">'+esc(x.talent)+'</span>':'')+'<p>'+upgraded(talentText(x,n))+'</p>');
+  if(x&&n>1&&x.tdesc&&exactAt(x,n)!==''&&!pick(cur.talents,0).some(t=>String(t.name||'').trim().toLowerCase()===String(x.talent||'').trim().toLowerCase()))talents.push((x.talent?'<span class="chip">'+esc(x.talent)+'</span>':'')+'<p>'+upgraded(talentText(x,n))+'</p>');
   $('modpanel').innerHTML=(!has?'<div class="nomod"><small>Module</small><p>/</p></div>':'<div class="mtabs">'+tab(-1,'<i class="orig"></i>','ORIGINAL','Original')+mods.map((m,i)=>tab(i,av(m.icon,m.name),typeHtml(m)||'Module',m.name||'Module',m)).join('')+'<span class="mtab noslot" aria-hidden="true"></span>'.repeat(Math.max(0,2-mods.length))+'</div>'
     +'<h2>'+esc(x?x.name:origName())+'</h2>'
     +(has?'<button type="button" class="mdefault" data-moddefault'+(defOf()===(x?modSel:-1)?' disabled':'')+'>'+(defOf()===(x?modSel:-1)?'Default Module':'Set as default')+'</button>':'')
@@ -2980,9 +2980,9 @@ function detail(){
   const n=k==='skills'?rankOf(sel.i):0,t=n?atRank(x.dur,n):x.dur;
   const dur=t?String(t):'',unit=dur&&!isNaN(t)?'<span class="ul"> sec</span><span class="us">s</span>':'';
   box.innerHTML=(k==='skills'?'<div class="badges">'+(x.rec?'<b class="rec'+(/^offensive/i.test(x.rec)?' offensive':'')+'">'+esc(x.rec)+'</b>':'')+(x.act?'<b class="act">'+esc(x.act)+'</b>':'')+(dur?'<b class="dur"><img src="'+DURATION+'" alt="Duration">'+'<span>'+esc(dur)+unit+'</span></b>':'')
-      +(cellsOf(x.rangeGrid).size?'<button type="button" class="rangebtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="2.4"/></svg>Range</button><template><div class="rangecard"><div>'+av(x.icon,x.name)+'<strong>'+esc(x.name)+'</strong></div><div>'+rangeSvg(x.rangeGrid,'#f7941d',22)+'<small>Skill Range</small></div></div></template>':'')+'</div>'
+      +(cellsOf(reachAt(x,n)).size?'<button type="button" class="rangebtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="2.4"/></svg>Range</button><template><div class="rangecard"><div>'+av(x.icon,x.name)+'<strong>'+esc(x.name)+'</strong></div><div>'+rangeSvg(reachAt(x,n),'#f7941d',22)+'<small>Skill Range</small></div></div></template>':'')+'</div>'
     :'<strong>'+spaced(x.rename||x.name)+'</strong>'+(x.meta?'<small>'+esc(x.meta)+'</small>':''))
-  +'<p class="desc">'+(k==='talents'?gaps(rich(withPotential(x.desc||'',x))):rich(n?ranked(x.desc,n):x.desc))+'</p><div class="tags">'+tagsOf(x).sort((a,b)=>tagName(a).localeCompare(tagName(b))).map(t=>'<button type="button" data-tag="'+esc(t)+'">'+esc(tagName(t))+'</button>').join('')+'</div>'
+  +'<p class="desc">'+(k==='talents'?gaps(rich(withPotential(x.desc||'',x))):rich(n?wordsAt(x,n):x.desc))+'</p><div class="tags">'+tagsOf(x).sort((a,b)=>tagName(a).localeCompare(tagName(b))).map(t=>'<button type="button" data-tag="'+esc(t)+'">'+esc(tagName(t))+'</button>').join('')+'</div>'
   +(n?'<div class="ranks" role="group" aria-label="Skill level">'+RANKS.slice(0,topRank()).map((r,j)=>'<button type="button" data-rank="'+(j+1)+'" aria-pressed="'+(j+1===n)+'" title="'+rankName(j+1)+'"><img alt="'+rankName(j+1)+'" src="'+r+'"></button>').join('')+'</div>':'');
   document.querySelectorAll('#hudR [data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===k&&+b.dataset.i===sel.i));
   if(barKept){barKept=false;document.querySelector('#hudR .skillsec>small')?.getAnimations?.().forEach(a=>a.finish());}
@@ -3354,6 +3354,10 @@ const talentText=(x,n)=>{
   return joinWords(joinWords(t.slice(0,at).replace(/[ \t]+$/,''),add),t.slice(at+3).split('[+]').join('').replace(/^[ \t]+/,''));
 };
 const midRows=x=>{const first=stageTokens(x.tdesc),at=String(x.tdesc||'').indexOf('[+]');return [at<0?first.length:first.filter(t=>t.start<at).length,stageTokens(x.tdesc3||'').length];};
+const atLevel=(l,n)=>l.t[Math.min(n,l.t.length)-1];
+const wordsAt=(x,n)=>x.ranks?.t?.length&&x.ranks.of===x.desc?atLevel(x.ranks,n):ranked(x.desc,n);
+const reachAt=(x,n)=>n&&x.ranges?.t?.length&&x.ranges.of===x.rangeGrid?atLevel(x.ranges,n):x.rangeGrid;
+const exactAt=(x,n)=>{const e=x?.exact;if(!e||e.of!==x.tdesc)return;return pot>=num(e.pot,7)&&e[n+'p']||e[n]||'';};
 const stageText=(t,n)=>ranked(String(t).replace(/\{\|?[^{}|:]+\|[^{}|:]+\}/g,g=>ranked(g,n-1)),n);
 function talentBonus(x){
   const owner=[draft,cur].find(o=>o?.modules?.includes(x));
@@ -3424,6 +3428,7 @@ const activeMod=()=>modList()[modSel];
 const SUMTALENT=['tdesc','tdesc1','tdesc2','tpot','tswap','tswap1','tswap2'];
 const summonTalent=x=>{
   const n=[2,1].find(n=>n<=promo&&String(x['tdesc'+n]||'').trim())||'';
+  if(x['tfull'+n]&&pot>=num(x.tpot,7))return x['tfull'+n];
   return withPotential(x['tdesc'+n]||'',{tpot:x.tpot,tswap:x['tswap'+n]||x.tswap});
 };
 const fitsMod=x=>{
@@ -3435,7 +3440,7 @@ const fitsMod=x=>{
 const filled=x=>{
   const base=x.mod&&cur.summons.find(y=>!y.mod&&same(y.name,x.name)&&summonSkill(cur,y)===summonSkill(cur,x));if(!base)return x;
   upgradeSummon(base);upgradeSummon(x);
-  const from={...base};if(String(x.tdesc||'').trim())SUMTALENT.forEach(k=>delete from[k]);
+  const from={...base};if(String(x.tdesc||'').trim())[...SUMTALENT,'tfull','tfull1','tfull2'].forEach(k=>delete from[k]);
   return {...from,...Object.fromEntries(Object.entries(x).filter(([,v])=>String(v??'').trim()!==''))};
 };
 const SUMTIES={"beeswax":[["sand obelisk","2"]],"silence":[["medic drone","2"]],"shamare":[["cursed doll","2"]],"silverash the reignfrost":[["eye of the blizzard","1"],["eye of the blizzard","2"],["eye of the blizzard","3"]],"pramanix the prerita":[["protection objective (frozen)","2"]],"magallan":[["soaring dragon f","1"],["soaring dragon l","2"],["soaring dragon a","3"]],"raidian":[["dive","1"],["cycle","2"],["center","3"]],"silence the paradigmatic":[["night banisher","2"]],"ling":[["'tranquility'","1"],["'peripateticism'","2"],["'thunderer'","3"]],"stainless":[["stainless™ multifunctional platform","1"],["stainless™ multifunctional platform","2"],["prototype of feist's metal crab","3"]],"nasti":[["'quality inspector'","1"],["'overseer'","2"],["'emergency load-bearing squad'","3"]],"tragodia":[["blood's whisper","2"],["cage of chaos","3"]],"exusiai the new covenant":[["delivery coordinates","3"]],"kal'tsit esperanta":[["tactical anchor point","3"]],"vina victoria":[["golden vows","3"]],"nearl the radiant knight":[["'blazing sun'","3"]]};
@@ -3616,7 +3621,7 @@ function summonSkills(x){
     const cost=(k,src,label)=>v(k)&&Number(v(k))!==0?'<em title="'+label+'"><img src="'+src+'" alt="'+label+'">'+esc(v(k))+'</em>':'';
     return '<div class="sumskill"><header>'+head+'</strong><div class="badges">'+(s.rec?'<b class="rec'+(/^offensive/i.test(s.rec)?' offensive':'')+'">'+esc(s.rec)+'</b>':'')+(s.act?'<b class="act">'+esc(s.act)+'</b>':'')
       +(sec?'<b class="dur"><img src="'+DURATION+'" alt="Duration">'+esc(sec)+(isNaN(sec)?'':' sec')+'</b>':'')+cost('init',SP_INIT,'Initial SP')+cost('sp',SP_COST,'SP cost')+'</div></div><span class="sumlv">'+(n>7?'M'+(n-7):'RANK '+n)+'</span></header>'
-      +(s.desc?'<p>'+rich(ranked(s.desc,n))+'</p>':'')+(cellsOf(s.rangeGrid).size?'<div class="sumskr">'+rangeSvg(s.rangeGrid,'#f7941d',16)+'<small>Skill Range</small></div>':'')+'</div>';
+      +(s.desc?'<p>'+rich(wordsAt(s,n))+'</p>':'')+(cellsOf(s.rangeGrid).size?'<div class="sumskr">'+rangeSvg(s.rangeGrid,'#f7941d',16)+'<small>Skill Range</small></div>':'')+'</div>';
   }).join('');
 }
 function summonCard(x){
@@ -4165,6 +4170,31 @@ function picturesIn(got){
   if($('wardrobe')&&!$('wardrobe').hidden)wardrobe(true);
   clearTimeout(keep);keep=setTimeout(()=>window.requestIdleCallback?requestIdleCallback(()=>persist(),{timeout:4000}):persist(),2500);
 }
+let botList=null,botLive=null,botSkins={};
+const botName=o=>String(o.name||'').trim().toLowerCase(),skinKey=s=>String(s?.name||'').replace(/[‘’`]/g,"'").trim().toLowerCase();
+function botAlive(o){
+  if(!botLive)return o;
+  const l=botLive[o.id],k=botSkins[o.id],sig=(l?.v||'')+'/'+(k?.v||'');if((o.botSig||'/')===sig)return o;
+  const {botSig,liveBot,...x}=o;if(liveBot)delete x.live2;
+  x.skins=(o.skins||[]).filter(s=>!s.bot).map(s=>{if(!s.liveBot)return s;const {live,liveBot,...y}=s;return y;});
+  if(l&&!x.live2){x.live2=l.live2;x.liveBot=1;}
+  for(const b of k?.skins||[]){
+    const i=x.skins.findIndex(s=>skinKey(s)===skinKey(b));
+    if(i<0){if(b.art)x.skins.push(b);}else if(b.live&&!x.skins[i].live)x.skins[i]={...x.skins[i],live:b.live,liveBot:1};
+  }
+  if(sig!=='/')x.botSig=sig;return x;
+}
+function withBot(list){
+  const mine=list.filter(o=>!o.bot),has=new Set(mine.flatMap(o=>[String(o.id),botName(o)])),was=new Map(list.filter(o=>o.bot).map(o=>[o.id+o.bot,o]));
+  return [...mine,...(botList||[...was.values()]).filter(o=>!has.has(String(o.id))&&!has.has(botName(o))).map(o=>was.get(o.id+o.bot)||o)].map(botAlive);
+}
+if(/^https?:$/.test(location.protocol))fetch('bot/ops.json',{cache:'no-cache'}).then(r=>r.status===404?{ops:[]}:r.ok?r.json():Promise.reject()).then(d=>{
+  botList=real(d.ops);botLive=d.live||{};botSkins=d.skins||{};if(!ops.length)return;
+  const now=withBot(ops);if(now.length===ops.length&&now.every(o=>ops.includes(o)))return;
+  const was=cur;ops=now;cur=ops.find(o=>o.id===was.id)||ops[0];library();
+  if(!$('view').hidden&&cur!==was){if(cur.id===was.id)view();else tab('library');}
+  persist();
+}).catch(()=>{});
 const gitFirst={"1798700000009":[1,"5m2ix8bj2z"],"1798700000102":[1,"20trlw45svb"],"1798700000103":[1,"eq4lbmx45e"],"1798700000120":[1,"il7xc895l7"],"1798700000121":[1,"11pn2ws1kx7"],"1798700000122":[1,"2939478jwvx"],"1798700000123":[1,"1g2ngjzix0g"],"1798700000124":[1,"20af1y73nk9"],"1798700000140":[1,"enh31f7qaa"],"1798700000187":[1,"rpx5q3z6kq"],"1798700000192":[1,"2cvxblxbhix"],"1798700000201":[1,"1pjh9j3szmb"],"1798700000202":[1,"1vkyyzwoyx0"],"1798700000208":[1,"u7s0l3t3ra"],"1798700000209":[1,"nfdznp6m0x"],"1798700000210":[1,"x6akin1u47"],"1798700000211":[1,"2e7hdtwo40g"],"1798700000212":[1,"2fykfe8t4ob"],"1798700000240":[1,"khlete5j09"],"1798700000277":[1,"1kqp7rhecpo"],"1798700000278":[1,"epu370ac2n"],"1798700000281":[1,"10rwkc1ys96"],"1798700000282":[1,"271y8ho9bm1"],"1798700000283":[1,"i68wtjvjrw"],"1798700000284":[1,"2dc8ue6j4py"],"1798700000285":[1,"1k76wr8o4u2"],"1798700000286":[1,"1e4j5ozlw89"],"1798700000290":[2,"264rxnd248d"],"1798700000291":[2,"h55da31ubs"],"1798700000306":[2,"12ki9ae8h8x"],"1798700000322":[2,"108wdsdfibh"],"1798700000376":[2,"24xtbvqheey"],"1798700000379":[2,"25va1lujl97"],"1798700000420":[2,"18xcoay7k0o"],"1798700000440":[3,"2dumjxna5ya"],"1798700000469":[3,"wolo84il4o"],"1798700000484":[3,"crkrcsbb67"],"1798700000500":[3,"vjvp5onw34"],"1798700000501":[3,"1rbjnartxtq"],"1798700000502":[3,"1lbtpneovuc"],"1798700000503":[3,"19aqaj998qt"],"1798700001020":[3,"26y5s7gz9ol"],"1798700001050":[3,"ulh2g0g7ga"],"1798700004000":[3,"1tdaa7tjo5q"],"1798700004063":[4,"1benmpnyarh"],"1798700004077":[4,"1lxsyi9tj6i"],"1798700004091":[4,"14smslz4rl2"],"1798700004093":[4,"z2u37rq278"],"1798700004105":[4,"2fcp3bbeso4"],"1798700004130":[4,"n7uf0gz0uk"],"1798700004133":[4,"1v3mx18z42t"],"1798700004136":[4,"5io96y69rb"],"1798700004172":[5,"gee7apaokw"],"1798700004188":[5,"2atu7laa24t"],"1798700004215":[5,"26e6ku9esey"],"1798700004222":[5,"1of75ih7bis"],"1798700004227":[5,"13uo93o3pyn"],"library":[6,"1w449f729et"],"text":[6,"1s6lcfkj7ka"]};
 const gitAt=(name,v)=>v&&gitFirst[name]?.[1]===v?'part%20'+gitFirst[name][0]+'/pics/':'pics/';
 const gitFile=(name,v,at=gitAt(name,v))=>fetch(at+name+'.json'+(v?'?v='+v:''),{cache:v?'default':'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();});
@@ -4504,7 +4534,7 @@ let savedAt='';
     canSave=true;
   }catch(e){}
   stopper=new AbortController();began=Date.now();if(!ops.length){window.LOADING=true;library();say('Loading…');}
-  if(!ops.length)try{const i=await gitIndex,d=i&&await gitFile('text',i.text);if(d?.ops?.length){ops=real(d.ops);backs=d.backs||[];showBack();savedAt=SCRIPT_URL+'|'+(d.updatedAt||0);cur=ops[0];window.LOADING=false;start();say('');persist();}}catch(e){}
+  if(!ops.length)try{const i=await gitIndex,d=i&&await gitFile('text',i.text);if(d?.ops?.length){ops=withBot(real(d.ops));backs=d.backs||[];showBack();savedAt=SCRIPT_URL+'|'+(d.updatedAt||0);cur=ops[0];window.LOADING=false;start();say('');persist();}}catch(e){}
   try{
     const head=(await call({action:'get',info:true})).meta;
     window.LOADING=false;if(!head)library();
@@ -4513,7 +4543,7 @@ let savedAt='';
     if(ops.length&&at===savedAt)return say('');
     if(ops.length)say('Updating…');
     const full=await download(head),had=ops.length>0,watching=!$('view').hidden;
-    ops=real(full.ops);backs=full.backs||[];showBack();savedAt=at;
+    ops=withBot(real(full.ops));backs=full.backs||[];showBack();savedAt=at;
     const again=ops.find(o=>o.id===cur.id);cur=again||ops[0]||noCur();draft=null;
     if(!had)start();
     else{document.querySelector('[data-tab=view]').hidden=!ops.length;library();if(watching){if(again)view();else{shown=null;if(ops.length)view();tab('library');}}}
