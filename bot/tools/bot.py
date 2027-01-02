@@ -78,7 +78,7 @@ def suggest(g, name):
     near = [by[x] for x in difflib.get_close_matches(name.lower(), by, 4, .6)] + sorted(n for n in names if name.lower() in n.lower())[:4]
     return ', '.join(dict.fromkeys(near))
 def find(g, name):
-    plain = lambda s: re.sub(r'[‘’`]', "'", s).strip().lower()
+    plain = lambda s: re.sub(r'[\s\u2010-\u2015\u2212-]+', ' ', re.sub(r'[‘’`]', "'", s)).strip().lower()  # a dash, a space and a long dash count as the same
     hit = [k for k, v in g.C.items() if k.startswith('char_') and plain(v['name']) == plain(name) and not v.get('isNotObtainable')]
     if name in g.C and name.startswith('char_'): hit = [name]
     if len(hit) == 1: return hit[0]

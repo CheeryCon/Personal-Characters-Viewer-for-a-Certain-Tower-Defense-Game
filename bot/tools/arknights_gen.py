@@ -157,11 +157,19 @@ def stage_text(tdesc, tdesc3, n):
 squash = lambda s: re.sub(r'\s+([,.;:/)%])', r'\1', re.sub(r'\s+', ' ', s)).strip()
 
 # ---------- pictures, ranges, positions ----------
+def places(path):
+    """the same picture can be one folder higher or lower, or spelled in small letters"""
+    d, n = path.rsplit('/', 1); out = [d]
+    if d == 'charavatars': out.append('charavatars/elite')
+    if d == 'charavatars/elite': out.append('charavatars')
+    if d == 'camplogo': out.append('camplogo/linkage')
+    return list(dict.fromkeys(f'{x}/{y}' for y in (n, n.lower()) for x in out))
 def pic(path, required=True):
-    try: return 'data:image/png;base64,' + base64.b64encode(fetch(ICON + quote(path))).decode()
-    except Exception:
-        if required: warn(f'picture not found: {path}')
-        return ''
+    for q in places(path):
+        try: return 'data:image/png;base64,' + base64.b64encode(fetch(ICON + quote(q))).decode()
+        except Exception: pass
+    if required: warn(f'picture not found: {path}')
+    return ''
 def portrait(k, n):
     v = pic(f'charportraits/{k}_{n}.png', False)
     if not v: warn(f'no Elite {0 if n == 1 else 2} library portrait for {k}')
