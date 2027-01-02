@@ -1475,7 +1475,7 @@ html body #mlist button[aria-pressed=true]{scale:1;opacity:1;outline-color:#fff}
 #mlist i{position:absolute;right:0;top:0;padding:.15em .5em;background:#000a;font-style:normal;font-size:clamp(10px,calc(var(--du)*1.9),14px)}
 /* chibi */
 #mdress #chibi{position:absolute;z-index:1;right:calc(var(--du)*38);bottom:calc(var(--du)*3);width:calc(var(--du)*34);height:calc(var(--du)*34);pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .25s ease;-webkit-tap-highlight-color:#0000}#mdress #chibi.on{opacity:1}#mdress #chibi[hidden]{display:none}
-#mdress #chibi canvas{position:absolute;inset:0;width:100%;height:100%}
+#mdress #chibi canvas{position:absolute;left:-50%;bottom:-30%;width:200%;height:200%;max-width:none;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#mdress,#mdress *{transition:none!important}}
 #view{--gu:min(calc(100vh/1080),calc(100vw/2220))}
 #gdress{--side:calc(var(--gu)*821);position:absolute;inset:0;z-index:12;overflow:hidden;opacity:0;visibility:hidden;background:#8b8c8f;color:#fff;font:400 16px/1.25 'WikiBody','Roboto Condensed','Arial Narrow',sans-serif;transition:opacity .25s ease,visibility 0s .25s;user-select:none}
@@ -1491,7 +1491,7 @@ html body #gdress button{margin:0;padding:0;min-width:0;min-height:0;border:0;bo
 #gchibi::before,#gchibi::after{content:'';position:absolute;width:40%;height:38.5%}
 #gchibi::before{z-index:1;left:0;top:0;background:var(--c2);clip-path:polygon(0 0,100% 0,100% 36%,36% 36%,36% 100%,0 100%)}#gchibi::after{right:0;bottom:0;background:var(--c3);clip-path:polygon(100% 100%,0 100%,0 64%,64% 64%,64% 0,100% 0)}
 #gchibi i{position:absolute;inset:9.3% 8% 4.8% 6.7%;background:repeating-linear-gradient(135deg,#d9dadcd9 0 calc(var(--gu)*5),#bdbfc2d9 calc(var(--gu)*5) calc(var(--gu)*8))}
-#gdress #chibi{position:absolute;z-index:2;left:50%;bottom:-2.17%;width:calc(var(--gu)*273.5);height:calc(var(--gu)*273.5);margin-left:calc(var(--gu)*-134.75);cursor:pointer;opacity:0;transition:opacity .25s;-webkit-tap-highlight-color:#0000}#gdress #chibi.on{opacity:1}#gdress #chibi[hidden]{display:none}#gdress #chibi canvas{position:absolute;inset:0;width:100%;height:100%}
+#gdress #chibi{position:absolute;z-index:2;left:50%;bottom:-2.17%;width:calc(var(--gu)*273.5);height:calc(var(--gu)*273.5);margin-left:calc(var(--gu)*-134.75);cursor:pointer;opacity:0;transition:opacity .25s;-webkit-tap-highlight-color:#0000}#gdress #chibi.on{opacity:1}#gdress #chibi[hidden]{display:none}#gdress #chibi canvas{position:absolute;left:-50%;bottom:-30%;width:200%;height:200%;max-width:none;pointer-events:none}
 #gtools{position:absolute;left:calc(var(--gu)*39);bottom:calc(var(--gu)*38);display:flex;align-items:center}
 html body #gtools button{position:relative;display:grid;place-items:center;width:max(30px,calc(var(--gu)*67));aspect-ratio:1;background:#f4f4f4;color:#333;box-shadow:0 3px 7px #0006}html body #gtools [hidden]{display:none}#gtools svg{width:78%;height:78%;transition:rotate .45s cubic-bezier(.3,.1,.15,1)}#gtools button::after{content:'';position:absolute;inset:-8px}
 html body #gtools [data-dswap]{margin-left:calc(var(--gu)*46)}#gtools [data-dswap]::before{content:'';position:absolute;left:calc(var(--gu)*-24);top:24%;bottom:24%;width:1px;background:#ccc}
@@ -1558,9 +1558,14 @@ html body #view.dress.game:not(.big):not(.bigmove) #art{visibility:hidden;transi
 /* the game's own highlight colours: traits have a brighter blue */
 .trt{--c-blue:#00B0FF}
 #pers .ptabs button{white-space:nowrap}
+/* opening and closing the in-game design: the drawing glides between the two pages while the rest fades */
+#gdress,#gl{background:none}#gl>.under{position:absolute;inset:0;background:linear-gradient(165deg,#c9cacc,#8a8b8e 45%,#3a3b3e 85%,#1d1e20)}
+html body #view.waits #gdress{opacity:0;visibility:hidden;transition:none}html body #view.dress.game.waits:not(.big) #art{visibility:visible;transition:none}
+html body #view.glide #gdress{opacity:1;visibility:visible;transition:none}html body #view.glide #gl{overflow:visible}html body #view.glide:not(.big) #art{visibility:hidden;transition:none}html body #view.glide .stage>:is(.hl,.hr,#hanger,#expand){z-index:13!important}#gart img{transition:filter .16s linear}html body #view.glide #gart img{filter:none}/* once the drawing is back, the in-game design is gone at once instead of fading a second time */
+html body #view.cut #gdress,html body #view.cut #art{transition:none}
 </style>
 <button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 68 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 72 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -2572,13 +2577,13 @@ function persDraw(){
   const part=(title,now,body)=>'<section class="popt"><h3>'+title+(now?' <small>'+now+'</small>':'')+'</h3>'+body+'</section>';
   const row=(name,t,list,now)=>'<div class="prow" role="group" aria-label="'+t+'">'+list.map(([v,l])=>'<button type="button" data-'+name+' data-v="'+v+'" aria-pressed="'+(now===v)+'">'+l+'</button>').join('')+'</div>';
   p.dataset.page=persPage;
-  const parts=view?['Outfit page','Background',...(live?['Live2D']:[])]:Object.keys(PERS_TABS),shownPart=view?(parts.includes(persView)?persView:parts[0]):persTab;
+  const parts=view?['Outfit page','Background']:Object.keys(PERS_TABS),shownPart=view?(parts.includes(persView)?persView:parts[0]):persTab;
   const html='<header><b>Personalize <small>'+(view?'Operator page':'Library')+'</small></b><button type="button" data-persreset title="Put everything here back to how it came">Reset</button><button type="button" data-persshut aria-label="Close">✕</button></header>'
     +'<div class="ptabs" role="group" aria-label="Part">'+parts.map(k=>'<button type="button" data-perstab="'+k+'" aria-pressed="'+(k===shownPart)+'">'+k+'</button>').join('')+'</div>'
     +'<div class="pbody">'+(view
       ?(shownPart==='Background'?part('Background','Only for '+esc(cur.name||'this operator'),'<div class="pbacks" role="group" aria-label="Background">'+[{id:'shapes',name:'Default'},...backPics()].map(b=>'<button type="button" data-back="'+esc(b.id)+'" title="'+esc(b.name)+'" aria-pressed="'+(backHere()===b.id)+'">'+(b.img?'<img alt="" src="'+esc(b.img)+'">':'<i></i>')+'<span>'+esc(b.name)+'</span></button>').join('')+'</div>'):'')
         +(shownPart==='Outfit page'?part('Design',OUTFITS.find(x=>x[0]===outfitLook.page)[2],'<div class="ppics" role="group" aria-label="Outfit page">'+OUTFITS.map(([v,n,t])=>'<button type="button" data-outfit="'+v+'" title="'+t+'" aria-pressed="'+(outfitLook.page===v)+'">'+outfitPic(v)+'<span>'+n+'</span></button>').join('')+'</div><div class="prow"><button type="button" class="pswitch" role="switch" data-chibi aria-checked="'+(outfitLook.chibi==='1')+'"><span>Chibi</span><i></i></button></div>'):'')
-        +(live&&shownPart==='Live2D'?part('Live2D','','<button type="button" class="pswitch" role="switch" data-live><span>Animated art</span><i></i></button><div class="plive"><div>'+row('liveanim','Animation',[['Idle','Idle'],['Interact','Touch'],['Special','Special']],'-')+'<p class="pnote" role="status"></p></div></div>'):'')
+        +(live&&shownPart==='Outfit page'?part('Live2D','','<button type="button" class="pswitch" role="switch" data-live><span>Animated art</span><i></i></button><div class="plive"><div>'+row('liveanim','Animation',[['Idle','Idle'],['Interact','Touch'],['Special','Special']],'-')+'<p class="pnote" role="status"></p></div></div>'):'')
       :PERS_TABS[persTab].map(k=>part(PERS_TEXT[k][0],PERS_TEXT[k][1][libLook[k]],'<div class="ppics" role="group" aria-label="'+PERS_TEXT[k][0]+'">'+LOOKS[k][1].map(v=>'<button type="button" data-look="'+k+'" data-v="'+v+'" title="'+PERS_TEXT[k][1][v]+'" aria-pressed="'+(libLook[k]===v)+'">'+persPic(k,v)+'<span>'+v+'</span></button>').join('')+'</div>')).join(''))+'</div>';
   if(html!==persShown||!p.firstChild){if(!persMark(p,html)){p.innerHTML=html;p.querySelector('.pbody').scrollTop=was;}persShown=html;}
   const box=p.querySelector('.plive');if(!box)return;
@@ -5881,7 +5886,7 @@ const make=(id,html)=>{const x=document.createElement('div');x.id=id;x.inert=tru
 const md=make('mdress','<div id="mtext"></div><div id="mtools"><button type="button" data-dbig aria-label="Big picture" title="Big picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15.5 15.5L21 21M10 6.8v6.4M6.8 10h6.4"/><circle cx="10" cy="10" r="7"/></svg></button>'
  +'<button type="button" data-dswap title="Switch art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.2L3.5 9.2M3.5 4v5.2h5.2M4 13a8 8 0 0 0 14.3 4.2l2.2-2.4M20.5 20v-5.2h-5.2"/></svg><span></span></button></div>'
  +'<div id="mlist" role="group" aria-label="Outfits"></div>');
-const gd=make('gdress','<div id="gl"><div class="pale"></div><div class="dots"></div><div class="white"></div><div class="tint"></div><div id="gser"></div><div id="gart"></div>'
+const gd=make('gdress','<div id="gl"><div class="under"></div><div class="pale"></div><div class="dots"></div><div class="white"></div><div class="tint"></div><div id="gser"></div><div id="gart"></div>'
  +'<svg id="gcross" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="26" cy="26" r="17"/><path d="M26 0v52M0 26h52"/></svg>'
  +'<div id="gchibi"><i></i></div>'
  +'<div id="gtools"><button type="button" data-dbig aria-label="Big picture" title="Big picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M15.5 15.5L21 21M10 6.8v6.4M6.8 10h6.4"/><circle cx="10" cy="10" r="7"/></svg></button>'
@@ -5900,7 +5905,7 @@ const all=()=>[[1,'Elite 0',cur.portrait1||cur.portrait,cur.art1,cur.icon],[3,'E
   ...(cur.skins||[]).map((x,i)=>{const y=skinHere('s'+i);return ['s'+i,x.name||'Skin '+(i+1),y.portrait,y.art,y.icon];})].filter(x=>x[3]).map(x=>[x[0],x[1],x[2]||x[4]||x[3],x[3],x[4]||x[2]||x[3]]);
 const two=()=>typeof elite==='string'&&!!cur.skins[skinNo(elite)]?.two?.art,isSecond=()=>typeof elite==='string'&&second(cur,skinNo(elite));
 function swapArt(btn){
-  if(!two())return;keepArt(skinNo(elite),!isSecond());art();library();face().other();
+  if(!two())return;if(gameLook()&&!calm()){let over;const moves=window.pageMoves=new Promise(r=>over=r);setTimeout(()=>{if(window.pageMoves===moves)window.pageMoves=null;over();},330);}keepArt(skinNo(elite),!isSecond());art();library();face().other();
   const s=btn.querySelector('svg');s.style.rotate=(turn+=180)+'deg';
 }
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -5963,14 +5968,14 @@ const game=(()=>{
       for(const k of [...ready.keys()])if(!want.some(x=>x[3]===k))ready.delete(k);
       for(const x of want){
         if(!ready.has(x[3])){const im=new Image();im.src=x[3];ready.set(x[3],im);await im.decode().catch(()=>{});if(im.naturalWidth)visible(im);}
-        if(me!==run||!dressOn)return;await chibiReady(x[0]);if(me!==run||!dressOn)return;
+        if(me!==run||!dressOn)return;await chibiReady(x[0]);if(me!==run||!dressOn)return;await window.liveArt?.ready?.(x[0]);if(me!==run||!dressOn)return;
       }
     },260);
   }
   function picture(soft){
     const b=$('gart'),old=[...b.children].filter(x=>x.tagName==='IMG'),last=old.at(-1),src=look().x[3];if(last?.getAttribute('src')===src){fit(last);return Promise.resolve();}
     const im=ready.get(src)||new Image();ready.delete(src);im.getAnimations?.().forEach(a=>a.cancel());im.alt='';im.dataset.spot=typeof elite==='string'?low(cur.skins[skinNo(elite)].name)+(isSecond()?'/2':''):elite;if(im.getAttribute('src')!==src)im.src=src;im.style.visibility='hidden';
-    return im.decode().catch(()=>{}).then(()=>{if(look().x?.[3]!==src)return;im.addEventListener('load',()=>fit(im));b.append(im);fit(im);im.style.visibility='';
+    return im.decode().catch(()=>{}).then(()=>{if(look().x?.[3]!==src)return;im.addEventListener('load',()=>fit(im));b.append(im);fit(im);im.style.visibility='';window.liveArt?.turn?.(soft);
       if(soft&&last){im.animate([{opacity:0},{opacity:1}],300);last.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).onfinish=()=>last.remove();}else old.forEach(x=>x.remove());});
   }
   // at once: the portraits move, the corner folds in or out
@@ -6005,7 +6010,7 @@ const game=(()=>{
   function fitText(){
     const say=$('gcard').querySelector('.say'),f=$('gflag').querySelector('span'),k=[cur.id,elite,innerWidth,innerHeight,document.fonts?.status,$('gcard').querySelector('.logo')?.offsetHeight].join(),known=sizes.get(k)||{};
     tidy($('gname').querySelector('p'));
-    $('gcard').querySelectorAll('.who span').forEach((x,i)=>{const n='w'+i;if(known[n]===undefined){const room=x.parentNode.clientWidth-(x.offsetLeft-x.parentNode.offsetLeft),w=x.scrollWidth;known[n]=w>room?Math.floor(room/w*1000)/10+'%':'';}x.style.fontSize=known[n];});
+    $('gcard').querySelectorAll('.who span').forEach((x,i)=>{const n='w'+i;if(known[n]===undefined){x.style.fontSize='';const room=x.parentNode.clientWidth-(x.offsetLeft-x.parentNode.offsetLeft),w=x.scrollWidth;known[n]=w>room?Math.floor(room/w*1000)/10+'%':'';}x.style.fontSize=known[n];});
     say.style.fontSize=known.say||'';tidy(say);
     if(!known.say){let p=parseFloat(getComputedStyle(say).fontSize);for(;say.scrollHeight>say.clientHeight+1&&p>6.5;){say.style.fontSize=(p-=.25)+'px';tidy(say);}known.say=p+'px';}
     if(f){
@@ -6028,7 +6033,7 @@ const game=(()=>{
     $('gart').animate([{opacity:0,translate:'0 '+150*unit()+'px'},here],how);
   }
   function wear(v){
-    if(v===elite)return;
+    if(v===elite)return;endMove();
     const was=!d.classList.contains('plain');elite=v;setTimeout(remember,50);const me=++run,c=look().c;
     // the corner keeps its colour while it folds away
     if(c[0]&&!was)q('.tint').style.background=c[0];
@@ -6070,11 +6075,33 @@ const game=(()=>{
 [md,gd].forEach(d=>{d.querySelector('[data-dbig]').onclick=()=>setBig(true);d.querySelector('[data-dswap]').onclick=e=>swapArt(e.currentTarget);});
 // Live2D plays on the drawing that can be seen: the in-game design has its own
 const livePlace=()=>window.liveArt?.home?.(dressOn&&!big&&gameLook()?$('gart'):$('art'));
+let moveEnd=null;const endMove=()=>{page.classList.remove('waits');const f=moveEnd;moveEnd=null;f?.();};
+// one drawing for both pages: it starts where it was and glides to its new place, while everything else of the in-game design fades
+const artSpot=()=>{const i=$('art').querySelector(':scope>img');return i?.naturalWidth&&i.getClientRects().length?{...drawn(i),src:i.getAttribute('src')}:null;};
+const extras=()=>[...$('gl').children].filter(x=>x.id!=='gart').concat($('gr'));
+const fromSpot=S=>{const i=[...$('gart').children].filter(x=>x.tagName==='IMG').at(-1);if(!i?.naturalWidth||i.getAttribute('src')!==S.src)return '';const T=drawn(i),a=$('gart').getBoundingClientRect(),k=S.w/T.w;return 'translate('+(S.x-a.left-k*(T.x-a.left))+'px,'+(S.y-a.top-k*(T.y-a.top))+'px) scale('+k+')';};
+const GLIDE={duration:440,easing:'cubic-bezier(.35,.05,.15,1)'};
+function glideIn(S){
+  page.classList.remove('waits');const t=fromSpot(S);if(!t)return;
+  page.classList.add('glide');let over;const moves=window.pageMoves=new Promise(r=>over=r);
+  const runs=extras().map(x=>x.animate({opacity:[0,getComputedStyle(x).opacity]},{duration:320,easing:'ease-out'})),go=$('gart').animate([{transformOrigin:'0 0',transform:t},{transformOrigin:'0 0',transform:'none'}],GLIDE);
+  const done=moveEnd=()=>{[go,...runs].forEach(a=>a.cancel());page.classList.remove('glide');if(window.pageMoves===moves)window.pageMoves=null;over();};
+  go.finished.then(()=>{if(moveEnd===done)endMove();}).catch(()=>{});
+}
+function glideOut(S){
+  const t=S&&fromSpot(S);if(!t){livePlace();return false;}
+  page.classList.add('glide');let over;const moves=window.pageMoves=new Promise(r=>over=r),how={...GLIDE,duration:400,fill:'forwards'};
+  const runs=extras().map(x=>x.animate({opacity:[getComputedStyle(x).opacity,0]},{duration:260,easing:'ease-in',fill:'forwards'})),go=$('gart').animate([{transformOrigin:'0 0',transform:'none'},{transformOrigin:'0 0',transform:t}],how);
+  const done=moveEnd=()=>{livePlace();page.classList.add('cut');page.classList.remove('glide','dressout');[go,...runs].forEach(a=>a.cancel());gd.offsetWidth;getComputedStyle(gd).opacity;requestAnimationFrame(()=>page.classList.remove('cut'));if(window.pageMoves===moves)window.pageMoves=null;over();};
+  go.finished.then(()=>{if(moveEnd===done)endMove();}).catch(()=>{});return true;
+}
 setDress=on=>{
-  if(on===dressOn||on&&(!cur.id||!all().length))return;clearTimeout(out);
+  if(on===dressOn||on&&(!cur.id||!all().length))return;clearTimeout(out);endMove();
+  const gl=gameLook()&&!calm()&&!big&&!page.hidden&&(!on||cur['art'+elite]||typeof elite==='string'),from=on&&gl?artSpot():null,same=!on&&gl&&wornLook===elite,to=same?artSpot():null;
   if(on){closePops();persShut();wornLook=gameLook()?elite:null;page.classList.toggle('game',gameLook());page.classList.toggle('mine',!gameLook());face().chibiAt.append(box);}
-  endMove();dressOn=on;if(on)Promise.resolve(face().draw()).then(livePlace);else{livePlace();face().shut();if(wornLook!==null){elite=wornLook;wornLook=null;if(!page.hidden)art();}}
-  page.classList.toggle('dress',on);page.classList.toggle('dressout',!on);if(!on)out=setTimeout(()=>page.classList.remove('dressout'),340);
+  dressOn=on;if(from)page.classList.add('waits');if(on)Promise.resolve(face().draw()).then(()=>{if(from&&dressOn===on)glideIn(from);livePlace();});else{if(!same)livePlace();face().shut();if(wornLook!==null){elite=wornLook;wornLook=null;if(!page.hidden)art();}}
+  const gone=same&&glideOut(to);
+  page.classList.toggle('dress',on);page.classList.toggle('dressout',!on);if(!on)out=setTimeout(()=>page.classList.remove('dressout'),gone?460:340);
   md.inert=!on||gameLook();gd.inert=!on||!gameLook();[$('hudL'),$('hudR'),$('hanger'),$('expand'),$('burger')].forEach(x=>x.inert=on);
   if(on)requestAnimationFrame(()=>face().size());
   $('hanger').setAttribute('aria-expanded',on);chibi();backSync();
@@ -6090,7 +6117,7 @@ function bigNow(on){
 }
 // where a drawing really is inside its picture
 const drawn=i=>{const r=i.getBoundingClientRect(),k=Math.min(r.width/i.naturalWidth,r.height/i.naturalHeight),w=i.naturalWidth*k,h=i.naturalHeight*k;return {x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w};};
-let moveEnd=null;const endMove=()=>{const f=moveEnd;moveEnd=null;f?.();};
+
 // from the in-game design to the big picture and back: one drawing that grows or shrinks into place while the rest fades
 setBig=async on=>{
   if(on===big)return;endMove();
@@ -6131,6 +6158,7 @@ addEventListener('resize',()=>dressOn&&face().size());
     }
     return files.get(n);
   };
+  const CW=2,CB=.3; // the canvas: twice as wide and high as the chibi's place, .3 of it below
   let c,gl,X,sh,ba,dr,mv,raf=0,last=0,run=0,now=null;const made=new Map();
   const open=()=>{
     c=document.createElement('canvas');const o={alpha:true,premultipliedAlpha:true};gl=c.getContext('webgl2',o)||c.getContext('webgl',o);if(!gl)throw Error('no WebGL');
@@ -6150,9 +6178,9 @@ addEventListener('resize',()=>dressOn&&face().size());
   };
   const tick=t=>{
     raf=0;if(!now||!dressOn||big||document.hidden||box.hidden)return;raf=requestAnimationFrame(tick);if(last&&t-last<14)return;
-    const dt=last?Math.min((t-last)/1000,.1):0;last=t;const r=Math.min(devicePixelRatio||1,2),w=Math.round(box.clientWidth*r);if(!w)return;if(c.width!==w)c.width=c.height=w;
+    const dt=last?Math.min((t-last)/1000,.1):0;last=t;const r=Math.min(devicePixelRatio||1,2),w=Math.round(box.clientWidth*CW*r);if(!w)return;if(c.width!==w)c.width=c.height=w;
     now.st.update(dt);now.st.apply(now.sk);now.sk.updateWorldTransform();
-    const S=500;mv.ortho2d(-S/2,-50,S,S);gl.viewport(0,0,w,w);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    const S=500*CW;mv.ortho2d(-S/2,-50-500*CB,S,S);gl.viewport(0,0,w,w);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     sh.bind();sh.setUniformi(spine.webgl.Shader.SAMPLER,0);sh.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX,mv.values);ba.begin(sh);dr.draw(ba,now.sk);ba.end();sh.unbind();box.classList.add('on');
   };
   const show=on=>{box.hidden=!on;$('gchibi').hidden=!on;};
