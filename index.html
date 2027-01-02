@@ -1533,7 +1533,7 @@ html body #gname [data-equip].on{background:#62a9c9;border-color:#62a9c9;box-sha
 
 </style>
 <button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 66 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 67 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -5862,7 +5862,7 @@ const names=new Map(Object.entries(TEXTS).map(([n,v])=>[low(n),new Map(Object.en
 const skinNo=e=>+e.slice(1),skinHere=e=>skinAt(cur,e);
 function info(e=elite){
   const t=names.get(low(cur.name)),s=typeof e==='string',x=s?cur.skins[skinNo(e)]||{}:{},y=t?.get(s?low(x.name):String(e))||{};
-  return {series:x.series||y.s||(s?'':'Default Outfit'),desc:x.desc||y.d||'',quote:x.quote||y.q||'',colors:y.c||[],who:artists(artistOf(cur,e)).join(', ')};
+  return {series:x.series||y.s||(s?'':'Default Outfit'),desc:x.desc||y.d||'',quote:x.quote||y.q||'',colors:x.colors||y.c||[],who:artists(artistOf(cur,e)).join(', ')};
 }
 // every look that can be worn now: [look, name, portrait, art, head icon]
 const all=()=>[[1,'Elite 0',cur.portrait1||cur.portrait,cur.art1,cur.icon],[3,'Elite 1',cur.portrait3||cur.portrait1,promo>=1&&cur.art3,cur.icon3||cur.icon],[2,'Elite 2',cur.portrait,promo===2&&hasE2()&&cur.art2,cur.icon2||cur.icon],
