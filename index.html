@@ -1377,7 +1377,7 @@ html body #view.cut #gdress,html body #view.cut #art{transition:none}
 canvas.fly{position:absolute;max-width:none;pointer-events:none}html body #view.bigmove canvas.fly{z-index:13}html body #view.fly #gart,html body #view.bigmove.fly #art{visibility:hidden}html body #view.glide.land:not(.big):not(.dress) #art,html body #view.bigmove.land:not(.big) #gart{visibility:visible;transition:none}html body #view.glide.land:not(.dress) #gart{visibility:hidden}html body #view.bigmove.land:not(.big) #art{visibility:hidden;transition:none}
 </style>
 <button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 79.2 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 79.3 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -2210,6 +2210,7 @@ function appSwap(change,id){
   if(inArt){const i=artImg();art=artBox(i);art.pic=shrink(window.liveArt?.snap?.()||i,art.w,art.h);}
   change();
   const now=names.map(n=>$(n)).find(e=>!e.hidden);if(!old||!now||old===now)return;
+  document.querySelectorAll('#cards .opcard.came').forEach(c=>c.classList.remove('came'));
   old.classList.add('appold');old.style.setProperty('display',shown,'important');if(old===$('library'))$('cards').scrollLeft=left;
   let over,off=false,fly=null,frame=0;const runs=[],moves=window.pageMoves=new Promise(r=>over=r),hid=[];
   const hide=e=>{if(e){hid.push([e,e.style.visibility]);e.style.visibility='hidden';}};
@@ -2228,7 +2229,16 @@ function appSwap(change,id){
   };
   const ease=k=>1-Math.pow(1-k,3),mid=(a,b,e)=>({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e}),part=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
   const small=(c,i,a)=>{const k=c.w/i.w;return {x:c.x-k*(i.x-a.x),y:c.y-k*(i.y-a.y),w:a.w*k,h:a.h*k};};
+  const ready=async()=>{
+    const l=now===$('library')?[...$('cards').querySelectorAll('.opcard')].filter(c=>inSight(c.getBoundingClientRect())).map(c=>c.querySelector('img.opic')):now===$('view')?[artImg()]:[];
+    try{await Promise.race([Promise.all(l.filter(i=>i?.getAttribute('src')&&!i.getAttribute('src').startsWith('img:')).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,400))]);}catch(e){}
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  };
   (async()=>{
+    if(!(going&&pic)){
+      if(id!=null&&now===$('library')){const back=card();if(back&&!sees(back))back.scrollIntoView({block:'center',inline:'center',behavior:'instant'});}
+      await ready();if(off)return;
+    }
     if(going&&pic){
       const i=artImg();hide($('art'));
       try{await Promise.race([i?.decode(),new Promise(r=>setTimeout(r,500))]);}catch(e){}
