@@ -1335,7 +1335,7 @@ html body #pers .pswitch{display:flex;align-items:center;justify-content:space-b
 @property --c1{syntax:'<color>';inherits:true;initial-value:#85898f}@property --c2{syntax:'<color>';inherits:true;initial-value:#54575d}@property --c3{syntax:'<color>';inherits:true;initial-value:#2f3034}
 /* going between the library and an operator. Fade: one page melts into the other. Merge: the card's picture and the whole art move as one piece, so the portrait is always exactly on top of the same drawing */
 ::view-transition-group(*){animation-duration:.26s}::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:ease}
-:root.merging #art{view-transition-name:opart}:root.merging #hudL{view-transition-name:hudl}:root.merging #hudR{view-transition-name:hudr}:root.merging #hanger{view-transition-name:hanger}:root.merging #livebtn{view-transition-name:livebtn}:root.merging #burger{view-transition-name:burger}:root.merging .stage .art{transition:none!important}
+:root.merging #art{view-transition-name:opart}:root.merging #hudL{view-transition-name:hudl}:root.merging #hudR{view-transition-name:hudr}:root.merging #hanger{view-transition-name:hanger}:root.merging #livebtn{view-transition-name:livebtn}:root.merging #burger{view-transition-name:burger}:root.merging #opback{view-transition-name:opback}:root.merging .stage .art{transition:none!important}
 :root.merging::view-transition{background:#1d1d20}
 :root.merging::view-transition-group(opart),:root.merging::view-transition-group(opcard){transform-origin:0 0;animation:none}
 :root.merging::view-transition-image-pair(*){isolation:auto}:root.merging::view-transition-old(*),:root.merging::view-transition-new(*){mix-blend-mode:normal}
@@ -1403,12 +1403,30 @@ html body:has(#tag:not([hidden]) .ahead){padding-top:0!important}#tag:has(.ahead
 html body #tag .ahead button{position:fixed;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));width:48px;height:48px;padding:0;place-items:center}#tag .ahead~h3{margin:12px 0 0;color:#fff}
 @media (max-height:520px){.works{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}html body .ahead h2{font-size:1.6rem}}
 @media (prefers-reduced-motion:reduce){#pic,#pic *,html body #view:is(.big,.bigout) :is(.hl,.hr),.works img{transition:none!important}}
+/* operator page: Back and the menu share one bar, like the hanger and the magnifier */
+#opback{display:none}
+html body:has(#view:not([hidden])) :is(#opback,#burger){--w:62px;--back:112px;position:fixed;z-index:40;top:calc(10px + env(safe-area-inset-top,0px));width:var(--w);height:42px;margin:0;padding:0;border:0;border-radius:0;background:#2f2f2f;color:#fff;box-shadow:0 4px 8px #0006;transition:background .15s ease,opacity .25s ease}
+html body:has(#view:not([hidden])) #opback{display:grid;place-items:center start;width:var(--back);padding-left:16px;left:calc(10px + env(safe-area-inset-left,0px))}
+html body:has(#view:not([hidden])) #burger{left:calc(10px + var(--back) + env(safe-area-inset-left,0px))}
+#opback svg{display:block;height:70%;width:auto}html body:has(#view:not([hidden])) #burger i{width:22px;height:2px}
+html body:has(#view:not([hidden])) #burger::before{content:'';position:absolute;left:0;top:24%;bottom:24%;width:1px;background:#ffffff40}
+html body:has(#view:not([hidden])) #opback::after{content:'';position:absolute;inset:-9px 0 -9px -9px}html body:has(#view:not([hidden])) #burger::after{content:'';position:absolute;inset:-9px -9px -9px 0}
+html body:has(#view:not([hidden])) :is(#opback,#burger):active{background:#4a4a4d}
+@media (hover:hover){html body:has(#view:not([hidden])) :is(#opback,#burger):hover{background:#434347}}
+@media (max-height:520px) and (orientation:landscape){html body:has(#view:not([hidden])) :is(#opback,#burger){--w:calc(var(--hb)*1.5);--back:calc(var(--hb)*2.7);top:calc(8px + env(safe-area-inset-top,0px));height:var(--hb)}html body:has(#view:not([hidden])) #opback{left:calc(8px + env(safe-area-inset-left,0px));padding-left:calc(var(--hb)*.4)}html body:has(#view:not([hidden])) #burger{left:calc(8px + var(--back) + env(safe-area-inset-left,0px))}html body:has(#view:not([hidden])) #burger i{width:calc(var(--hb)*.56)}}
+html body:has(#view.big:not([hidden])) #opback{opacity:0;pointer-events:none}html body:has(#view.big:not([hidden])) #burger{opacity:0;pointer-events:none}
+/* library: the class icons slide out to the side and back */
+#library .lrail{z-index:5;pointer-events:none}#library .lrail button{pointer-events:auto}
+#library .lrail button:not(:first-child){transition:translate .28s cubic-bezier(.3,.7,.3,1),opacity .2s ease,visibility 0s,background .15s ease}
+#library.nocls .lrail button:not(:first-child){translate:calc(100% + 16px) 0;opacity:0;visibility:hidden;transition:translate .28s cubic-bezier(.5,0,.7,.4),opacity .24s ease,visibility 0s .28s}
+#library.nocls #cards{grid-area:2/1/3/3}
+@media (prefers-reduced-motion:reduce){#library .lrail button:not(:first-child),#library.nocls .lrail button:not(:first-child){transition:none}}
 </style>
 <script>/* fetch every weight now, so bold words are ready the first time they show */document.fonts?.forEach(f=>f.load().catch(()=>{}));</script>
 </head>
 <body>
-<button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 54 · 2 Jan 2027</small></nav>
+<button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 61 · 2 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -2019,7 +2037,7 @@ let libLook=(()=>{let got={};try{got=JSON.parse(localStorage.getItem('akLibrary'
   // Version 34 made Faction the default. Top was saved along with any other choice before that, so it is moved over once; picking Top again after this is kept
   try{if(!localStorage.getItem('akNames34')){localStorage.setItem('akNames34','1');if(got.names==='Top'){got.names='Faction';localStorage.setItem('akLibrary',JSON.stringify(got));}}}catch(e){}
   if(got.names==='Stars up'){got.names='Bottom';got.stars='By icon';}return Object.fromEntries(Object.entries(LOOK0).map(([k,v])=>[k,(k==='sort'?SORTS:LOOKS[k][1]).includes(got[k])?got[k]:v]));})();
-let libShut=0;let libCls='',libStar=0,libFac='',libSub='',libDrop='',facShown=''; // facShown: the main faction whose sub-factions are unfolded; libDrop: whose list is open: Faction, Rarity or Sub (the subclasses of libCls)
+let libCls='',libStar=0,libFac='',libSub='',libDrop='',facShown=''; // facShown: the main faction whose sub-factions are unfolded; libDrop: whose list is open: Faction, Rarity or Sub (the subclasses of libCls)
 // the game's own order; a name it does not have goes last
 const SUB_ORDER='Pioneer|Charger|Tactician|Standard Bearer|Agent|Strategist|Centurion|Fighter|Arts Fighter|Instructor|Lord|Swordmaster|Soloblade|Dreadnought|Reaper|Liberator|Crusher|Earthshaker|Primal Guard|Mercenary|Protector|Guardian|Juggernaut|Arts Protector|Duelist|Fortress|Sentry Protector|Primal Protector|Marksman|Heavyshooter|Artilleryman|Deadeye|Spreadshooter|Besieger|Flinger|Hunter|Loopshooter|Skybreaker|Core Caster|Splash Caster|Mech-accord Caster|Phalanx Caster|Mystic Caster|Chain Caster|Blast Caster|Primal Caster|Shaper Caster|Medic|Multi-target Medic|Therapist|Wandering Medic|Incantation Medic|Chain Medic|Watchman|Decel Binder|Hexer|Bard|Abjurer|Summoner|Artificer|Ritualist|Supportive Ranger|Executor|Push Stroker|Ambusher|Hookmaster|Geek|Merchant|Trapmaster|Dollkeeper|Alchemist|Skyranger'.toLowerCase().split('|'),subAt=s=>{const i=SUB_ORDER.indexOf(s.toLowerCase());return i<0?999:i;};
 const subOf=o=>String(o.sub||'').trim(),subsOf=c=>c?[...new Set(ops.filter(o=>classOf(o)===c).map(subOf))].filter(Boolean).sort((a,b)=>subAt(a)-subAt(b)||a.localeCompare(b)):[];
@@ -2128,7 +2146,7 @@ function library(){
   const title=c=>c[0].toUpperCase()+c.slice(1),press=on=>' aria-pressed="'+on+'"';
   lib.querySelector('.lrail').innerHTML='<button type="button" data-libcls=""'+press(!libCls)+'>All</button>'+LIB_CLASSES.map(c=>'<button type="button" data-libcls="'+c+'" title="'+(libCls===c&&libSub?title(c)+': '+esc(libSub):title(c))+'" aria-label="'+title(c)+'"'+(libCls===c&&libSub?' class="picked"':'')+press(libCls===c)+(ops.some(o=>classOf(o)===c)?'':' disabled')+'><img alt="" src="'+CLASS_ICONS[c]+'"></button>').join('');
   // while it closes it keeps what it showed
-  if(subs.length>1)$('lsubs').innerHTML='<button type="button" data-libsub=""'+press(!libSub)+'><span>All</span></button>'+subs.map(s=>{const pic=ops.find(o=>classOf(o)===libCls&&subOf(o)===s&&o.subIcon)?.subIcon;return '<button type="button" data-libsub="'+esc(s)+'"'+press(libSub===s)+'><i>'+(pic?'<img alt="" src="'+esc(pic)+'">':'')+'</i><span>'+esc(s)+'</span></button>';}).join('');
+  if(subs.length>1&&libDrop==='Sub')$('lsubs').innerHTML='<button type="button" data-libsub=""'+press(!libSub)+'><span>All</span></button>'+subs.map(s=>{const pic=ops.find(o=>classOf(o)===libCls&&subOf(o)===s&&o.subIcon)?.subIcon;return '<button type="button" data-libsub="'+esc(s)+'"'+press(libSub===s)+'><i>'+(pic?'<img alt="" src="'+esc(pic)+'">':'')+'</i><span>'+esc(s)+'</span></button>';}).join('');
   $('lstars').innerHTML='<button type="button" data-libstar="0"'+press(!libStar)+'>All</button>'+[6,5,4,3,2,1].map(n=>'<button type="button" data-libstar="'+n+'"'+press(libStar===n)+(ops.some(o=>rareOf(o)===n)?'':' disabled')+'>'+n+'★</button>').join('');
   const facPic=f=>realPic(ops.find(o=>factionOf(o)===f&&o.faction)?.faction);
   const facs=[...new Set(ops.map(factionOf).flatMap(f=>[f,facTop(f)]))].filter(Boolean).sort(byFaction);
@@ -2330,13 +2348,13 @@ document.fonts?.ready.then(fitCards);addEventListener('resize',fitCards);
     if(d.libsort==='Faction'&&libDrop!=='Faction')facShown=FAC_TOP.get(libFac)||'';
     // Name and Rarity sort; Rarity and Faction open their list. A second press on Name goes back to rarity
     if(d.libsort){libDrop=['Name',libDrop].includes(d.libsort)?'':d.libsort;if(d.libsort==='Faction'||libLook.sort===d.libsort&&d.libsort!=='Name'){libOpens();return;}}
-    if(d.libstar||d.libfac!==undefined){
-      const list=libDrop;clearTimeout(libShut);libShut=setTimeout(()=>{if(libDrop===list){libDrop='';libOpens();backSync();}},650);
-      if(d.libstar?+d.libstar===libStar:d.libfac===libFac)return;
-    }
-    // a class icon filters and opens its subclasses; pressed again it clears both. The list stays open while trying them
+    // their lists stay open until a press elsewhere
+    if(d.libstar?+d.libstar===libStar:d.libfac!==undefined&&d.libfac===libFac)return;
+    // a class icon filters first; pressed again it opens its subclasses, and once more closes them. All clears the class; pressed again it slides the class icons out of the way, or back
     if(d.libsub!==undefined){if(d.libsub===libSub)return;libSub=d.libsub;}
-    else if(d.libcls!==undefined){libCls=libCls===d.libcls?'':d.libcls;libSub='';libDrop=libCls?'Sub':'';$('lsubs').scrollTop=0;}
+    else if(d.libcls===''&&!libCls){libDrop='';$('library').classList.toggle('nocls');libOpens();fitCards();return;}
+    else if(d.libcls&&d.libcls===libCls){libDrop=libDrop==='Sub'?'':'Sub';if(libDrop){$('lsubs').scrollTop=0;library();}else libOpens();return;}
+    else if(d.libcls!==undefined){libCls=d.libcls;libSub='';libDrop='';}
     else if(d.libstar)libStar=+d.libstar;
     else if(d.libfac!==undefined)libFac=d.libfac;
     else if(d.libsort){libLook.sort=d.libsort==='Name'&&libLook.sort==='Name'?'Rarity':d.libsort;keepLook();}
@@ -2773,7 +2791,7 @@ function dropMod(flip,base){
   // an open skill folds away as part of this same motion, so the two never fight over the scroll position
   endMorph?.();
   const info=$('info'),shut=sel&&!info.hidden?info.closest('.panel'):null;
-  const shutSkill=()=>{if(!sel)return;unpress();sel=null;info.hidden=true;};
+  const shutSkill=()=>{if(!sel)return;unpress();sel=null;info.hidden=true;updateSummon();};
   // so does the other section: left to close afterwards, the scroll was aimed at a layout about to shrink
   const other=(base?modShown:baseShown)?hr.querySelector(base?'.classbox':'.basebox'):null;
   const shutOther=()=>{
@@ -3044,7 +3062,7 @@ document.addEventListener('click',e=>{
   const t=e.target;
   if(modShown&&!t.closest('.classbox,[data-summon]'))showMod(false);
   if(baseShown&&!t.closest('.basebox'))showBase(false);
-  if(sel&&!t.closest('#info,[data-go],#hudR .skills .sname,#headrow,.branch'))closeInfo();
+  if(sel&&!t.closest('#info,[data-go],#hudR .skills .sname,#headrow,.branch,[data-summon]'))closeInfo();
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('#headrow .sub')){e.preventDefault();headToggle();document.querySelector('#headrow .sub').focus();}});
 // shrink text, never the box
@@ -3097,6 +3115,7 @@ document.addEventListener('touchmove',e=>{
   finger={x:t.clientX,y:t.clientY};
 },{passive:false});
 function detail(){
+  if(document.querySelector('#hudL .sumtile'))updateSummon();
   const box=$('info'),k=sel&&sel.kind,list=!k?[]:k==='talents'?pick(cur.talents,0):k==='modules'?modList():cur[k];
   const x=list[sel&&sel.i];
   box.hidden=!x||(k==='skills'&&!ok(x,Math.min(sel.i,2)));
@@ -3123,7 +3142,7 @@ function morph(change){
   endMorph?.();if(endFly?.sink)endFly();
   // spare room below, so shrinking content cannot snap the scroll position
   if(held)$('hudR').style.paddingBottom=Math.max(0,$('hudR').clientHeight-(parseFloat($('hudR').style.paddingTop)||0)-2)+'px';
-  change();
+  change();if(document.querySelector('#hudL .sumtile'))updateSummon();
   if(!box.animate||globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches){$('hudR').style.paddingBottom='';detail();return;}
   const closing=!sel&&was;
   if(closing){
@@ -3599,13 +3618,31 @@ const fitsMod=x=>{
 };
 // what a module version leaves blank comes from the summon of the same name without a module
 const filled=x=>{
-  const base=x.mod&&cur.summons.find(y=>!y.mod&&same(y.name,x.name));if(!base)return x;
+  const base=x.mod&&cur.summons.find(y=>!y.mod&&same(y.name,x.name)&&summonSkill(cur,y)===summonSkill(cur,x));if(!base)return x;
   upgradeSummon(base);upgradeSummon(x);
   // a version with its own talent text brings all of it, so none of the base text shows through at a higher promotion
   const from={...base};if(String(x.tdesc||'').trim())SUMTALENT.forEach(k=>delete from[k]);
   return {...from,...Object.fromEntries(Object.entries(x).filter(([,v])=>String(v??'').trim()!==''))};
 };
-const shownSummons=()=>{const list=cur.summons.filter(fitsMod);const rank=x=>x.mod?num(x.modFrom,1):0;return list.filter(x=>!list.some(y=>y!==x&&same(y.name,x.name)&&rank(y)>rank(x))).map(filled);};
+// a summon may come with one skill: it is shown only while that skill is picked (skill 1 when none is). Left on automatic, the game's own ties below are used; a summon on no list is always shown
+const SUMTIES={"beeswax":[["sand obelisk","2"]],"silence":[["medic drone","2"]],"shamare":[["cursed doll","2"]],"silverash the reignfrost":[["eye of the blizzard","1"],["eye of the blizzard","2"],["eye of the blizzard","3"]],"pramanix the prerita":[["protection objective (frozen)","2"]],"magallan":[["soaring dragon f","1"],["soaring dragon l","2"],["soaring dragon a","3"]],"raidian":[["dive","1"],["cycle","2"],["center","3"]],"silence the paradigmatic":[["night banisher","2"]],"ling":[["'tranquility'","1"],["'peripateticism'","2"],["'thunderer'","3"]],"stainless":[["stainless™ multifunctional platform","1"],["stainless™ multifunctional platform","2"],["prototype of feist's metal crab","3"]],"nasti":[["'quality inspector'","1"],["'overseer'","2"],["'emergency load-bearing squad'","3"]],"tragodia":[["blood's whisper","2"],["cage of chaos","3"]],"exusiai the new covenant":[["delivery coordinates","3"]],"kal'tsit esperanta":[["tactical anchor point","3"]],"vina victoria":[["golden vows","3"]],"nearl the radiant knight":[["'blazing sun'","3"]]};
+const low=v=>String(v||'').trim().toLowerCase().replace(/[\u2018\u2019]/g,"'");
+function autoSkill(o,x){
+  const ties=(SUMTIES[low(o.name)]||[]).filter(t=>t[0]===low(x.name)).map(t=>t[1]);if(!ties.length)return '';
+  const twins=o.summons.filter(y=>!y.mod&&low(y.name)===low(x.name));
+  return twins.length===ties.length?ties[twins.indexOf(x)]||'':ties.join('');
+}
+function summonSkill(o,x){
+  if(x.skill)return x.skill==='any'?'':String(x.skill);
+  if(!x.mod)return autoSkill(o,x);
+  const base=o.summons.find(y=>!y.mod&&low(y.name)===low(x.name));return base?summonSkill(o,base):'';
+}
+// what Automatic means for this one, whatever is set by hand
+const autoTie=(o,x)=>{const was=x.skill;x.skill='';const s=summonSkill(o,x);if(was===undefined)delete x.skill;else x.skill=was;return s;};
+// the picked skill, from 1; with none picked, skill 1 counts as picked
+const skillNow=()=>sel?.kind==='skills'?sel.i+1:1;
+const fitsSkill=x=>{const s=summonSkill(cur,x);return !s||s.includes(String(skillNow()));};
+const shownSummons=()=>{const list=cur.summons.filter(x=>fitsMod(x)&&fitsSkill(x));const rank=x=>x.mod?num(x.modFrom,1):0;return list.filter(x=>!list.some(y=>y!==x&&same(y.name,x.name)&&rank(y)>rank(x))).map(filled);};
 const summonOpen=x=>promo>=num(x.reqE,0);
 const summonState=()=>{const l=shownSummons();return {id:cur.id,look:!l.length?'off':l.some(summonOpen)?'on':'lock',icon:''};};
 let sumSeen=null;
@@ -3759,6 +3796,7 @@ function summonFields(x,i){
   return '<div class="modtop">'+imageField('Summon icon',p+'icon',x.icon)+'</div><div class="grid2">'+f('Name','name','name')
     +'<label class="f">Deployment spot<select data-p="'+p+'spot">'+SPOTS.map(o=>'<option'+(o===x.spot?' selected':'')+'>'+o+'</option>').join('')+'</select></label></div>'
     +'<div class="grid2"><label class="f">Unlocks at<select data-p="'+p+'reqE" data-sumreq="'+i+'">'+[['','From the start'],['1','Elite 1'],['2','Elite 2']].map(([v,t])=>'<option value="'+v+'"'+(v===String(x.reqE||'')?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'
+    +'<label class="f">Comes with skill<select data-p="'+p+'skill">'+[['','Automatic'+(a=>a?' (skill '+[...a].join(', ')+')':' (always shown)')(autoTie(draft,x))],['any','Always shown'],...[1,2,3].map(n=>[''+n,'Skill '+n+(draft.skills[n-1]?.name?': '+draft.skills[n-1].name:'')])].map(([v,t])=>'<option value="'+v+'"'+(v===String(x.skill||'')?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select><small class="ehelp">Shown only while this skill is picked. Skill 1 counts as picked until you choose one. Automatic follows the game.</small></label>'
     +'<label class="f">Shown with module<select data-p="'+p+'mod">'+summonMods(x).map(([v,t])=>'<option value="'+esc(v)+'"'+(v===(x.mod||'')?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select><small class="ehelp">To change a summon for one module, add a second summon with the same name and pick the module here. Boxes left blank copy the first one.</small></label>'
     +'<label class="f" data-modfrom="'+i+'"'+(x.mod&&x.mod!=='orig'?'':' hidden')+'>From module stage<select data-p="'+p+'modFrom">'+[['','Stage 1 (every stage)'],['2','Stage 2'],['3','Stage 3']].map(([v,t])=>'<option value="'+v+'"'+(v===String(x.modFrom||'')?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'
     +rangeEditor('Range',p+'rangeGrid',x.rangeGrid)
@@ -3772,7 +3810,10 @@ const sumPic=x=>x.icon?'<span class="sumpic">'+av(x.icon,x.name)+'</span>':'';
 // a summon's skill is at the same level as the operator skill it follows (by default the one in the same position)
 function summonSkills(x){
   const list=(x.skills||[]).filter(s=>s.name||s.desc);if(!list.length)return '';
+  // only the summon skill that goes with the picked skill is listed; if nothing goes with it, all are
+  const mine=(s,i)=>num(s.follows,i+1)===skillNow(),one=list.length>1&&list.some(mine);
   return '<h4>Skill</h4>'+list.map((s,i)=>{
+    if(one&&!mine(s,i))return '';
     const head=(s.icon?'<span class="sumsk">'+av(s.icon,s.name)+'</span>':'')+'<div><strong>'+esc(s.name||'Skill');
     if(promo<num(s.reqE,0))return '<div class="sumskill off"><header>'+head+MINILOCK+'</strong><small>Unlocks at Elite '+num(s.reqE,0)+'</small></div></header></div>';
     const at=num(s.follows,i+1)-1,n=cur.skills[at]?rankOf(at):topRank(),v=k=>String(atRank(s[k],n)??'').trim(),sec=v('dur');
@@ -4582,7 +4623,7 @@ document.addEventListener('click',e=>{
   if('moddetails' in d){modDetails=!modDetails;$('detfold').classList.toggle('open',modDetails);b.setAttribute('aria-expanded',modDetails);b.textContent=(modDetails?'−':'+')+' Module details';}
   if(d.rank)setRank(+d.rank);
   if('up' in d){lv=Math.min(maxLv(),level()+1);setLevel({dataset:{lv:''},value:lv},true);}
-  if(d.set){const [k,v]=d.set.split(':'),y=$('hudR').scrollTop;if(k==='E'){lvs[promo]=lv;promo=+v;lv=lvs[promo]??null;if(!skinOf(cur,elite))elite=promo===2&&hasE2()?2:promo>=1&&cur.art3?3:1;}else pot=+v;softly(view);if(sel&&$('info').hidden){sel=null;letGo();}$('hudR').scrollTop=y;}
+  if(d.set){const [k,v]=d.set.split(':'),y=$('hudR').scrollTop;if(k==='E'){lvs[promo]=lv;promo=+v;lv=lvs[promo]??null;if(!skinOf(cur,elite))elite=promo===2&&hasE2()?2:promo>=1&&cur.art3?3:1;}else pot=+v;softly(view);if(sel&&$('info').hidden){sel=null;letGo();updateSummon();}$('hudR').scrollTop=y;}
   if('close' in d)closeInfo();
   if(d.color)paint(b);if(d.term)editTerm(d.term);
   if(d.cell!==undefined)editRange(b);
@@ -4850,7 +4891,7 @@ $('art').addEventListener('pointercancel',()=>{drag=null;snapBack();});
     if(big===on)return;big=on;
     page.classList.toggle('big',on);page.classList.remove('idle');clearTimeout(out);
     page.classList.toggle('bigout',!on);if(!on)out=setTimeout(()=>page.classList.remove('bigout'),340);
-    $('pic').inert=!on;[$('hudL'),$('hudR'),$('hanger'),$('expand'),$('burger')].forEach(x=>x.inert=on);
+    $('pic').inert=!on;[$('hudL'),$('hudR'),$('hanger'),$('expand'),$('burger'),$('opback')].forEach(x=>x.inert=on);
     clearInterval(look);if(on){wardrobe(false);closePops();persShut();bigText();look=setInterval(anims,400);}
     if(!page.hidden)glide(1,0,0);else{stop();V.z=1;V.x=V.y=0;}
     awake();if(!page.hidden)(on?$('picback'):$('expand')).focus({preventScroll:true});
