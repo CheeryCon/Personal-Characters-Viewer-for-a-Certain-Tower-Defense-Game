@@ -1,0 +1,104 @@
+name: Add operators
+run-name: "${{ inputs.do }}: ${{ inputs.names }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      names:
+        description: Operator names in English, with a comma between them
+        required: true
+        type: string
+      skins:
+        description: Skins that are not in the wiki yet
+        type: choice
+        options:
+          - 'Yes'
+          - 'No'
+        default: 'Yes'
+      live:
+        description: Live2D, for Elite 2 art and skins
+        type: choice
+        options:
+          - 'No'
+          - Make it for me to check
+          - Put it on the page
+        default: 'No'
+      do:
+        description: What to do
+        type: choice
+        options:
+          - Add
+          - Make again (replaces the bot's copy)
+          - Remove the bot's copy
+        default: Add
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: add-operators
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Get the site
+        uses: actions/checkout@v6
+
+      - name: Get Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Get the tools
+        run: pip install -q -r bot/tools/requirements.txt
+
+      - name: Make the operators
+        id: bot
+        env:
+          NAMES: ${{ inputs.names }}
+          SKINS: ${{ inputs.skins }}
+          LIVE: ${{ inputs.live }}
+          DO: ${{ inputs.do }}
+          SEND: ${{ runner.temp }}/download
+          WORK: ${{ runner.temp }}/work
+        run: python3 bot/tools/bot.py
+
+      - name: Put them on the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: "Bot: ${{ inputs.names }}"
+        run: |
+          git config user.name "Wiki bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A bot chibi
+          if git diff --cached --quiet; then echo "Nothing on the site changed."; exit 0; fi
+          git commit -q -m "$MESSAGE"
+          for try in 1 2 3; do
+            if git push -q; then sent=yes; break; fi
+            git pull -q --rebase
+          done
+          if [ "$sent" != yes ]; then echo "❌ The files could not be saved to the repository, so nothing changed on the site." >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+          if gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" > /dev/null; then
+            echo "The page shows the change in a few minutes." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The files are saved, but GitHub did not rebuild the page by itself. It is rebuilt the next time you upload anything." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Animation files to download
+        if: always() && inputs.live != 'No'
+        uses: actions/upload-artifact@v6
+        with:
+          name: animation
+          path: ${{ runner.temp }}/download
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Was everything made
+        if: always() && steps.bot.outputs.failed != '0'
+        run: echo "Something was not made. The reason is on the Summary page of this run."; exit 1
