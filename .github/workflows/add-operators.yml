@@ -39,6 +39,7 @@ permissions:
 concurrency:
   group: add-operators
   cancel-in-progress: false
+  queue: max
 
 jobs:
   bot:
@@ -49,6 +50,8 @@ jobs:
     steps:
       - name: Get the site
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Get Python
         uses: actions/setup-python@v6
