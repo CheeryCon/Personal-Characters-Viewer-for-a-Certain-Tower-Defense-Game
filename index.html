@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>window.SCRIPT_URL='https://script.google.com/macros/s/AKfycbyJA60pluBE5z-5t7Coj5ZL9rKwqC6PK555Uc5Cb-DIk97AoqxSakuXOfwY9ySt9Lab/exec';</script>
-<script>if(window===top&&!location.hash&&!/[?&]wiki\b/.test(location.search))location.replace('menu.html');</script>
 <title>Arknights operator wiki</title>
 <script>
 if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=1200){
@@ -1378,7 +1377,7 @@ html body #view.cut #gdress,html body #view.cut #art{transition:none}
 canvas.fly{position:absolute;max-width:none;pointer-events:none}html body #view.bigmove canvas.fly{z-index:13}html body #view.fly #gart,html body #view.bigmove.fly #art{visibility:hidden}html body #view.glide.land:not(.big):not(.dress) #art,html body #view.bigmove.land:not(.big) #gart{visibility:visible;transition:none}html body #view.glide.land:not(.dress) #gart{visibility:hidden}html body #view.bigmove.land:not(.big) #art{visibility:hidden;transition:none}
 </style>
 <button type="button" id="opback" data-pageback aria-label="Back"><svg viewBox="4 0 13 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 1.5L6 12l9 10.5"/></svg></button><button type="button" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav><button type="button" id="mainmenu">Main menu</button><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="musicbtn" hidden>Pause music</button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 79.5 · 2 Jan 2027</small></nav>
+<nav><button type="button" data-tab="library">Library</button><button type="button" data-tab="view">Operator</button><button type="button" data-pers>Personalize</button><button type="button" id="soundbtn"></button><button type="button" id="full" hidden>Full screen</button><small id="ver">Version 79.7 · 3 Jan 2027</small></nav>
 <p class="page" id="msg" role="status"></p>
 <div id="library"><i class="lbg pan"></i><i class="lbg dot"></i><div class="lbar"><input id="search" type="search" autocomplete="off" aria-label="Search operators by name, class or tag"><div class="lset lsort" role="group" aria-label="Sort and filter"></div><div class="ldrop" id="lfacs" data-for="Faction" role="group" aria-label="Faction"></div><div class="ldrop" id="lstars" data-for="Rarity" role="group" aria-label="Rarity"></div></div><div id="cards"></div><div class="lrail" id="lrail" role="group" aria-label="Class"></div><div class="ldrop" id="lsubs" data-for="Sub" role="group" aria-label="Subclass"></div><i id="lsubmore"></i></div>
 <div id="pers" role="dialog" aria-label="Personalize" hidden></div>
@@ -4585,7 +4584,6 @@ if(window.PHONE)try{
     }
     match();
   });
-  window.backReset=()=>{clearTimeout(going);clearTimeout(later);going=0;have=want();past.replaceState({akBack:have},'');};
   let soon=0;backSync=()=>{clearTimeout(soon);soon=setTimeout(match,30);};
   ['click','pointerup','keyup','close'].forEach(n=>addEventListener(n,()=>backSync(),true));
 }catch(e){}
@@ -5833,59 +5831,39 @@ addEventListener('resize',()=>{if(page.classList.contains('glide'))endMove();if(
 </script>
 <script>
 {
-  const page=window.PHONE?parent:window,home=page.name==='akwiki'&&page.parent!==page?page.parent:null,send=m=>home.postMessage(m,'*');
-  const rest=()=>{persShut();closePops();if(libDrop){libDrop='';libOpens();}if($('library').hidden)tab('library');};
-  $('mainmenu').onclick=()=>{leave();if(home){send({menu:1});rest();}else page.location.href='menu.html';};
-  const leave=()=>{
-    if(!ops.length)return;
-    const names=new Map();
-    ops.forEach(o=>[[1,o.art1],[2,hasE2(o)],[3,o.art3],...(o.skins||[]).map((x,i)=>['s'+i,x.art])].forEach(([e,has])=>{if(has)artists(artistOf(o,e)).forEach(n=>names.set(n.toLowerCase(),n));}));
-    const plain=n=>/^[\x20-\x7e]/.test(n);
-    setLS('akMenu',JSON.stringify({count:ops.length,facs:new Set(ops.map(factionOf).filter(Boolean)).size,artists:[...names.values()].sort((a,b)=>plain(b)-plain(a)||a.localeCompare(b))}));
+const sound=(()=>{
+  let c,out,noise,last=0;
+  const ready=()=>{
+    if(!c){c=new (window.AudioContext||window.webkitAudioContext)();out=c.createGain();out.gain.value=.5;out.connect(c.destination);noise=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+    if(c.state!=='running')c.resume();return c.currentTime+.005;
   };
-  addEventListener('pagehide',leave);setTimeout(leave,6000);
-  let what='',value='',low='',stop=()=>{};
-  const show=o=>{if(!o)return false;cur=o;shown=null;view();tab('view');return true;};
-  const filter=()=>{library();return true;};
-  const clear=()=>{libCls=libFac=libSub='';libStar=0;$('search').value='';if($('library').hidden)tab('library');};
-  const ways={
-    library:()=>{rest();return true;},
-    op:()=>show(ops.find(o=>o.name.trim().toLowerCase()===low)),
-    random:()=>show(ops[Math.floor(Math.random()*ops.length)]),
-    personalize:()=>{persOpen('library');return true;},
-    factions:()=>{rest();libDrop='Faction';libOpens();return true;},
-    faction:()=>{const f=ops.map(factionOf).find(f=>f.toLowerCase()===low);if(!f)return false;clear();libFac=f;return filter();},
-    class:()=>{if(!LIB_CLASSES.includes(low))return false;clear();libCls=low;return filter();},
-    stars:()=>{clear();libStar=+value||0;return filter();},
-    search:()=>{clear();$('search').value=value;return filter();},
-    artist:()=>{const has=ops.some(o=>[1,2,3,...(o.skins||[]).map((x,i)=>'s'+i)].some(e=>artists(artistOf(o,e)).some(n=>sameName(n,value))));if(has)artistPage(value);return has;}
+  const tone=(t,f,to,len,v,type='sine')=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0006,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.02);};
+  const air=(t,f,to,len,v,q,rise=.004)=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+rise);g.gain.exponentialRampToValueAtTime(.0006,t+len);s.connect(b).connect(g).connect(out);s.start(t,Math.random()*.5,len+.05);};
+  const all={
+    tap:t=>{air(t,3800,2200,.035,.5,1.2);tone(t,1500,900,.05,.16);},
+    open:t=>{air(t,2600,4200,.05,.45,1);tone(t,620,660,.09,.16,'triangle');tone(t+.055,990,1040,.16,.14,'triangle');},
+    back:t=>{air(t,3000,1500,.05,.4,1);tone(t,820,780,.08,.14,'triangle');tone(t+.05,520,480,.13,.14,'triangle');},
+    slide:t=>{air(t,700,3400,.26,.55,1.4,.09);tone(t+.19,1300,1000,.05,.08);},
+    tick:t=>tone(t,2100,1700,.02,.07,'square')
   };
-  const open=to=>{
-    stop();[what,value='']=String(to).split('=').map(v=>{try{return decodeURIComponent(v);}catch(e){return v;}});low=value.trim().toLowerCase();
-    if(!Object.hasOwn(ways,what))return;
-    const go=()=>ops.length&&!window.LOADING&&ways[what]();if(go())return;
-    const began=Date.now(),wait=setInterval(()=>{
-      if(go())return stop();
-      if(Date.now()-began<20000)return;
-      stop();if(ops.length&&value)$('msg').textContent='Could not find '+value+'.';
-    },40);
-    stop=()=>{clearInterval(wait);removeEventListener('pointerdown',stop,true);removeEventListener('keydown',stop,true);stop=()=>{};};
-    addEventListener('pointerdown',stop,true);addEventListener('keydown',stop,true);
+  return n=>{
+    try{if(localStorage.getItem('akSounds')==='0')return;}catch(e){}
+    const now=performance.now();if(now-last<(n==='tick'?45:25))return;last=now;
+    try{all[n](ready());}catch(e){}
   };
-  let to='';try{to=page.location.hash.slice(1);}catch(e){}
-  if(to){page.history.replaceState(page.history.state,'',page.location.pathname+page.location.search);open(to);}
-  if(home){
-    $('musicbtn').hidden=false;$('musicbtn').onclick=()=>send({music:1});
-    if(window.PHONE)$('full').onclick=()=>send({full:1});
-    page.addEventListener('message',e=>{
-      if(e.source!==home)return;const m=e.data||{};
-      if(m.open){page.history.replaceState(page.history.state,'');open(m.open);}
-      if(m.rest){rest();if(m.done)window.backReset?.();}
-      if('music' in m)$('musicbtn').textContent=m.music?'Pause music':'Play music';
-      if('full' in m)$('full').textContent=m.full?'Exit full screen':'Full screen';
-    });
-    send({ready:1});
-  }
+})();
+
+  addEventListener('click',e=>{
+    if(!e.isTrusted)return;
+    const b=e.target.closest?.('button,summary,select,a[href],label,[role=button]');if(!b||b.disabled||b.id==='soundbtn'||'flip' in b.dataset)return;
+    const d=b.dataset;
+    sound(/back|close|shut|cancel|askno/i.test(b.id+' '+Object.keys(d).filter(k=>k!=='back').join(' '))?'back':d.op||d.work||d.artist||/^(burger|hanger|expand)$/.test(b.id)||'pers' in d?'open':'tap');
+  },true);
+  addEventListener('input',e=>{if(e.target.type==='range')sound('tick');},true);
+  const send=commit;commit=()=>{if(ghost)sound('slide');send();};
+  const dress=setDress;setDress=on=>{if(on!==dressOn)sound('slide');return dress(on);};
+  const on=()=>getLS('akSounds')!=='0',text=()=>$('soundbtn').textContent='Tap sounds: '+(on()?'On':'Off');text();
+  $('soundbtn').onclick=()=>{setLS('akSounds',on()?'0':'1');text();sound('tap');};
 }
 </script>
 </body>
